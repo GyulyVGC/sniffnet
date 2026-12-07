@@ -200,3 +200,6 @@ Follow the <a href="https://sniffnet.app/news/"><b>news</b></a> and Sniffnet soc
 </table>
 
 You can also reach us by email at `info@sniffnet.app`.
+## Related MCP resources
+
+- [Shodan InternetDB IP Intel MCP](https://mcpstamp.com/free-servers/shodan-internetdb-ip-intel-mcp/) delivers zero-key IP intelligence, open port summaries, hostnames, and CVE tags from InternetDB for MCP agents.
