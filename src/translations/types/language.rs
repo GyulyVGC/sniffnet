@@ -154,6 +154,8 @@ impl Language {
                 | Language::PL
                 | Language::SI
                 | Language::KO
+                | Language::HU
+                | Language::TR
         )
     }
 }
