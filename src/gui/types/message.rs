@@ -140,7 +140,7 @@ pub enum Message {
     /// The output PCAP file name has been updated
     OutputPcapFile(String),
     /// Toggle thumbnail mode
-    ToggleThumbnail(bool),
+    ToggleThumbnail,
     /// Drag the window
     Drag,
     /// Ctrl+T keys have been pressed

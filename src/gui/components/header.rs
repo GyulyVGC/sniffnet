@@ -175,7 +175,7 @@ pub fn get_button_minimize<'a>(
     .height(button_size)
     .width(button_size)
     .class(ButtonType::Thumbnail)
-    .on_press(Message::ToggleThumbnail(false));
+    .on_press(Message::ToggleThumbnail);
 
     Tooltip::new(
         content,

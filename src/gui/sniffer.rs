@@ -338,7 +338,7 @@ impl Sniffer {
             Message::GradientsSelection(gradient_type) => self.gradients_selection(gradient_type),
             Message::ChangeScaleFactor(slider_val) => self.change_scale_factor(slider_val),
             Message::WindowMoved(x, y) => self.window_moved(x, y),
-            Message::WindowResized(width, height) => return self.window_resized(width, height),
+            Message::WindowResized(width, height) => self.window_resized(width, height),
             Message::CustomCountryDb(db) => self.custom_country_db(db),
             Message::CustomAsnDb(db) => self.custom_asn_db(db),
             Message::LoadIpBlacklist(path) => return self.load_ip_blacklist(path),
@@ -361,9 +361,7 @@ impl Sniffer {
             Message::ToggleExportPcap => self.toggle_export_pcap(),
             Message::OutputPcapDir(path) => self.output_pcap_dir(path),
             Message::OutputPcapFile(name) => self.output_pcap_file(name),
-            Message::ToggleThumbnail(triggered_by_resize) => {
-                return self.toggle_thumbnail(triggered_by_resize);
-            }
+            Message::ToggleThumbnail => return self.toggle_thumbnail(),
             Message::Drag => return self.drag(),
             Message::CtrlTPressed => return self.ctrl_t_pressed(),
             Message::CtrlSpacePressed => self.ctrl_space_pressed(),
@@ -700,14 +698,11 @@ impl Sniffer {
         }
     }
 
-    fn window_resized(&mut self, width: f32, height: f32) -> Task<Message> {
+    fn window_resized(&mut self, width: f32, height: f32) {
         if !self.thumbnail {
             let scale_factor = self.conf.settings.scale_factor;
             self.conf.window.set_size(width, height, scale_factor);
-        } else if !self.timing_events.was_just_thumbnail_enter() {
-            return self.toggle_thumbnail(true);
         }
-        Task::none()
     }
 
     fn custom_country_db(&mut self, db: String) {
@@ -794,7 +789,7 @@ impl Sniffer {
         self.conf.export_pcap.set_file_name(name);
     }
 
-    fn toggle_thumbnail(&mut self, triggered_by_resize: bool) -> Task<Message> {
+    fn toggle_thumbnail(&mut self) -> Task<Message> {
         let window_id = self.id.unwrap_or_else(Id::unique);
 
         self.thumbnail = !self.thumbnail;
@@ -810,6 +805,7 @@ impl Sniffer {
                 window::set_level(window_id, Level::AlwaysOnTop),
             ])
             .chain(window::resize(window_id, size))
+            .chain(window::set_resizable(window_id, false))
             .chain(window::move_to(window_id, position))
         } else {
             if self
@@ -818,15 +814,13 @@ impl Sniffer {
             {
                 self.unread_notifications = 0;
             }
-            let task = Task::batch([
+            Task::batch([
+                window::set_resizable(window_id, true),
                 window::toggle_decorations(window_id),
                 window::set_level(window_id, Level::Normal),
-            ]);
-            if triggered_by_resize {
-                return task;
-            }
-            task.chain(window::move_to(window_id, self.conf.window.position()))
-                .chain(window::resize(window_id, self.conf.window.size()))
+            ])
+            .chain(window::move_to(window_id, self.conf.window.position()))
+            .chain(window::resize(window_id, self.conf.window.size()))
         }
     }
 
@@ -845,7 +839,7 @@ impl Sniffer {
             && self.modal.is_none()
             && !self.timing_events.was_just_thumbnail_enter()
         {
-            return self.toggle_thumbnail(false);
+            return self.toggle_thumbnail();
         }
         Task::none()
     }
@@ -883,7 +877,7 @@ impl Sniffer {
         {
             if self.thumbnail {
                 return self
-                    .toggle_thumbnail(false)
+                    .toggle_thumbnail()
                     .chain(Task::done(Message::ShowModal(MyModal::UpdateStatus(false))));
             }
 
@@ -1434,7 +1428,7 @@ impl Sniffer {
         if self.running_page.is_none() || tot_packets == 0 {
             self.quit()
         } else if self.thumbnail {
-            self.toggle_thumbnail(false)
+            self.toggle_thumbnail()
                 .chain(Task::done(Message::ShowModal(MyModal::Quit)))
         } else {
             self.hide_modal();
@@ -2529,12 +2523,12 @@ mod tests {
         assert!(!sniffer.thumbnail);
         assert!(!sniffer.traffic_chart.thumbnail);
 
-        sniffer.update(Message::ToggleThumbnail(false));
+        sniffer.update(Message::ToggleThumbnail);
         assert!(sniffer.thumbnail);
         assert!(sniffer.traffic_chart.thumbnail);
 
         sniffer.unread_notifications = 8;
-        sniffer.update(Message::ToggleThumbnail(false));
+        sniffer.update(Message::ToggleThumbnail);
         assert!(!sniffer.thumbnail);
         assert!(!sniffer.traffic_chart.thumbnail);
         assert_eq!(sniffer.unread_notifications, 8);
@@ -2542,10 +2536,10 @@ mod tests {
         sniffer.update(Message::ChangeRunningPage(RunningPage::Notifications));
         assert_eq!(sniffer.unread_notifications, 0);
 
-        sniffer.update(Message::ToggleThumbnail(false));
+        sniffer.update(Message::ToggleThumbnail);
         sniffer.unread_notifications = 8;
         assert_eq!(sniffer.unread_notifications, 8);
-        sniffer.update(Message::ToggleThumbnail(false));
+        sniffer.update(Message::ToggleThumbnail);
         assert_eq!(sniffer.unread_notifications, 0);
     }
 
