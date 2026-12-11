@@ -807,10 +807,10 @@ impl Sniffer {
             Task::batch([
                 window::maximize(window_id, false),
                 window::toggle_decorations(window_id),
-                window::resize(window_id, size),
-                window::move_to(window_id, position),
                 window::set_level(window_id, Level::AlwaysOnTop),
             ])
+            .chain(window::resize(window_id, size))
+            .chain(window::move_to(window_id, position))
         } else {
             if self
                 .running_page
@@ -818,17 +818,15 @@ impl Sniffer {
             {
                 self.unread_notifications = 0;
             }
-            let mut commands = vec![
+            let task = Task::batch([
                 window::toggle_decorations(window_id),
                 window::set_level(window_id, Level::Normal),
-            ];
-            if !triggered_by_resize {
-                let size = self.conf.window.size();
-                let position = self.conf.window.position();
-                commands.push(window::move_to(window_id, position));
-                commands.push(window::resize(window_id, size));
+            ]);
+            if triggered_by_resize {
+                return task;
             }
-            Task::batch(commands)
+            task.chain(window::move_to(window_id, self.conf.window.position()))
+                .chain(window::resize(window_id, self.conf.window.size()))
         }
     }
 
