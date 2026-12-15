@@ -29,6 +29,7 @@ pub fn filter_traffic_translation(language: Language) -> String {
         Language::PL => "Filtruj ruch",
         Language::UZ => "Trafikni filtrlash",
         Language::KO => "트래픽 필터링",
+        Language::PT => "Filtrar tráfego",
         _ => "Filter traffic",
     }
     .to_string()
@@ -62,6 +63,7 @@ pub fn traffic_source_translation(language: Language) -> &'static str {
         Language::PL => "Źródło ruchu",
         Language::UZ => "Trafik manbai",
         Language::KO => "트래픽 출처",
+        Language::PT => "Fonte do tráfego",
         _ => "Traffic source",
     }
 }
@@ -92,6 +94,7 @@ pub fn remote_notifications_translation(language: Language) -> &'static str {
         Language::PL => "Powiadomienia zdalne",
         Language::UZ => "Masofaviy bildirishnomalar",
         Language::KO => "원격 알림",
+        Language::PT => "Notificações remotas",
         _ => "Remote notifications",
     }
 }
@@ -122,6 +125,7 @@ pub fn ip_blacklist_translation(language: Language) -> &'static str {
         Language::PL => "Czarna lista IP",
         Language::UZ => "IP qora ro'yxati",
         Language::KO => "IP 차단 목록",
+        Language::PT => "Lista negra de IPs",
         _ => "IP blacklist",
     }
 }
@@ -152,6 +156,7 @@ pub fn blacklisted_transmitted_translation(language: Language) -> &'static str {
         Language::PL => "Nowe dane wymienione z adresem IP z czarnej listy",
         Language::UZ => "Qora ro'yxatdagi IP manzil bilan yangi ma'lumot almashindi",
         Language::KO => "차단 목록의 IP와 새 데이터 교환",
+        Language::PT => "Novos dados trocados com um IP da lista negra",
         _ => "New data exchanged from a blacklisted IP",
     }
 }
@@ -182,6 +187,7 @@ pub fn only_show_blacklisted_translation(language: Language) -> &'static str {
         Language::PL => "Pokaż tylko adresy z czarnej listy",
         Language::UZ => "Faqat qora ro'yxatdagilarni ko'rsatish",
         Language::KO => "차단 목록만 표시",
+        Language::PT => "Apenas mostrar os da lista negra",
         _ => "Only show blacklisted",
     }
 }
@@ -197,7 +203,7 @@ pub fn program_translation(language: Language) -> &'static str {
         Language::ZH => "程序",
         Language::ZH_TW => "程式",
         Language::JA => "プログラム",
-        Language::ES => "Programa",
+        Language::ES | Language::PT => "Programa",
         Language::FR => "Programme",
         Language::SQ => "Programi",
         Language::UK => "Програма",
@@ -239,6 +245,7 @@ pub fn no_favorites_saved_translation(language: Language) -> &'static str {
         Language::PL => "Nie zapisano jeszcze żadnych ulubionych",
         Language::UZ => "Hozircha sevimlilar saqlanmagan",
         Language::KO => "아직 저장된 즐겨찾기가 없습니다",
+        Language::PT => "Ainda não há favoritos salvos",
         _ => "No favorites saved yet",
     }
 }

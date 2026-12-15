@@ -121,6 +121,7 @@ pub fn capture_file_translation(language: Language) -> &'static str {
         // Language::AR => "ملف الالتقاط",
         Language::PL => "Plik przechwytywania",
         Language::KO => "캡처 파일",
+        Language::PT => "Arquivo de captura",
         _ => "Capture file",
     }
 }
@@ -153,6 +154,7 @@ pub fn select_file_translation(language: Language) -> &'static str {
         // Language::AR => "اختيار ملف",
         Language::PL => "Wybierz plik",
         Language::KO => "파일 선택",
+        Language::PT => "Selecionar arquivo",
         _ => "Select file",
     }
 }
@@ -264,6 +266,10 @@ pub fn reading_from_pcap_translation(language: Language) -> &'static str {
             "Odczytywanie pakietów z pliku...\n\n\
                                 Upewnij się, że wybrany plik nie jest pusty."
         }
+        Language::PT => {
+            "Leitura de pacotes do arquivo...\n\n\
+                                Verifique se o arquivo selecionado não está vazio."
+        }
         _ => {
             "Reading packets from file...\n\n\
                                 Are you sure the file you selected isn't empty?"
@@ -299,6 +305,7 @@ pub fn data_exceeded_translation(language: Language) -> &'static str {
         // Language::AR => "تم تجاوز حد البيانات",
         Language::PL => "Przekroczono próg danych",
         Language::KO => "데이터 임계값 초과",
+        Language::PT => "Limite de dados excedido",
         _ => "Data threshold exceeded",
     }
 }
@@ -331,6 +338,7 @@ pub fn bits_exceeded_translation(language: Language) -> &'static str {
         // Language::AR => "تم تجاوز حد البتات",
         Language::PL => "Przekroczono próg bitów",
         Language::KO => "비트 임계값 초과",
+        Language::PT => "Limite de bits excedido",
         _ => "Bits threshold exceeded",
     }
 }
@@ -344,7 +352,8 @@ pub fn bits_translation(language: Language) -> &'static str {
         | Language::FR
         | Language::ID
         | Language::ES
-        | Language::SV => "Bits",
+        | Language::SV
+        | Language::PT => "Bits",
         Language::CS => "Bity",
         // Language::FA => "بیت",
         Language::JA => "ビット",
@@ -390,6 +399,7 @@ pub fn pause_translation(language: Language) -> &'static str {
         // Language::AR => "إيقاف مؤقت",
         Language::PL => "Wstrzymaj",
         Language::KO => "일시정지",
+        Language::PT => "Pausar",
         _ => "Pause",
     }
 }
@@ -423,6 +433,7 @@ pub fn resume_translation(language: Language) -> &'static str {
         // Language::AR => "استئناف",
         Language::PL => "Wznów",
         Language::KO => "재개",
+        Language::PT => "Retomar",
         _ => "Resume",
     }
 }
