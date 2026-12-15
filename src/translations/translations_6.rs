@@ -21,6 +21,7 @@ pub fn latency_translation(language: Language) -> &'static str {
         Language::KO => "지연 시간",
         Language::TR => "Gecikme",
         Language::HU => "Késleltetés",
+        Language::PT => "Latência",
         _ => "Latency",
     }
 }
@@ -44,6 +45,7 @@ pub fn ipfix_exporter_translation(language: Language) -> &'static str {
         Language::KO => "IPFIX 익스포터",
         Language::TR => "IPFIX dışa aktarıcı",
         Language::HU => "IPFIX exportáló",
+        Language::PT => "Exportador IPFIX",
         _ => "IPFIX exporter",
     }
 }
@@ -67,6 +69,7 @@ pub fn ipfix_collector_translation(language: Language) -> &'static str {
         Language::KO => "IPFIX 컬렉터",
         Language::TR => "IPFIX toplayıcı",
         Language::HU => "IPFIX gyűjtő",
+        Language::PT => "Coletor IPFIX",
         _ => "IPFIX collector",
     }
 }
@@ -92,6 +95,7 @@ pub fn waiting_ipfix_connections_translation(language: Language) -> &'static str
         Language::KO => "아직 관측된 트래픽이 없습니다. IPFIX 플로우를 기다리는 중...",
         Language::TR => "Henüz trafik gözlemlenmedi. IPFIX akışları bekleniyor...",
         Language::HU => "Nem észleltünk még forgalmat. Várakozás IPFIX folyamokra...",
+        Language::PT => "Ainda não foi observado nenhum tráfego. Aguardando fluxos IPFIX...",
         _ => "No traffic has been observed yet. Waiting for IPFIX flows...",
     }
 }
@@ -115,6 +119,7 @@ pub fn invalid_ipfix_received_translation(language: Language) -> &'static str {
         Language::KO => "수신 트래픽을 IPFIX로 디코딩할 수 없습니다...",
         Language::TR => "Gelen trafik IPFIX olarak çözümlenemiyor...",
         Language::HU => "A beérkező forgalom nem dekódolható IPFIX-ként...",
+        Language::PT => "O tráfego recebido não pode ser decodificado como IPFIX...",
         _ => "Incoming traffic isn't decodable as IPFIX...",
     }
 }
@@ -154,6 +159,7 @@ pub fn make_sure_valid_ipfix_translation(language: Language) -> &'static str {
             "Dışa aktarıcının bu toplayıcıya geçerli IPFIX akışları gönderdiğinden emin ol."
         }
         Language::HU => "Biztosítsd, hogy az exportáló érvényes IPFIX folyamokat küld a gyűjtőnek.",
+        Language::PT => "Verifique se o exportador envia fluxos IPFIX válidos para este coletor.",
         _ => "Make sure the exporter is sending valid IPFIX flows to this collector.",
     }
 }
@@ -177,6 +183,7 @@ pub fn disable_update_checks_translation(language: Language) -> &'static str {
         Language::KO => "업데이트 확인 비활성화",
         Language::TR => "Güncelleme denetimlerini devre dışı bırak",
         Language::HU => "Frissítési ellenőrzések kikapcsolása",
+        Language::PT => "Desativar a verificação de atualizações",
         _ => "Disable update checks",
     }
 }
@@ -200,6 +207,7 @@ pub fn notify_on_updates_translation(language: Language) -> &'static str {
         Language::KO => "업데이트가 있을 때 알림",
         Language::TR => "Güncelleme olduğunda bildir",
         Language::HU => "Értesítés megjelenő frissítésekről",
+        Language::PT => "Notificar quando houver atualizações disponíveis",
         _ => "Notify when updates are available",
     }
 }
@@ -223,6 +231,7 @@ pub fn update_status_translation(language: Language) -> &'static str {
         Language::KO => "업데이트 상태",
         Language::TR => "Güncelleme durumu",
         Language::HU => "Frissítési státusz",
+        Language::PT => "Estado das atualizações",
         _ => "Update status",
     }
 }
@@ -246,6 +255,7 @@ pub fn up_to_date_translation(language: Language) -> &'static str {
         Language::KO => "최신 버전입니다!",
         Language::TR => "En son sürümü kullanıyorsun!",
         Language::HU => "Naprakész",
+        Language::PT => "Tudo atualizado!",
         _ => "You are up to date!",
     }
 }
@@ -269,6 +279,7 @@ pub fn expanded_view_translation(language: Language) -> &'static str {
         Language::KO => "확장 보기",
         Language::TR => "Genişletilmiş görünüm",
         Language::HU => "Kibővített nézet",
+        Language::PT => "Visão expandida",
         _ => "Expanded view",
     }
 }
@@ -291,6 +302,7 @@ pub fn totals_translation(language: Language) -> &'static str {
         Language::KO => "총계",
         Language::TR => "Toplamlar",
         Language::HU => "Összes eddigi",
+        Language::PT => "Totais",
         _ => "Totals",
     }
 }
@@ -314,6 +326,7 @@ pub fn current_rates_translation(language: Language) -> &'static str {
         Language::KO => "현재 속도",
         Language::TR => "Anlık hızlar",
         Language::HU => "Élő forgalom",
+        Language::PT => "Taxas atuais",
         _ => "Current rates",
     }
 }
