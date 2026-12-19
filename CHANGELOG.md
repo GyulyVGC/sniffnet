@@ -11,6 +11,7 @@ All Sniffnet releases with the relative changes are documented in this file.
   - Turkish ([#1384](https://github.com/GyulyVGC/sniffnet/pull/1384))
   - Portuguese ([#1391](https://github.com/GyulyVGC/sniffnet/pull/1391))
 - Fix broken Sinhala text rendering (fixes [#1363](https://github.com/GyulyVGC/sniffnet/issues/1363))
+- Tell apart an IPFIX collector receiving nothing from one still waiting for usable flows (addresses [#1388](https://github.com/GyulyVGC/sniffnet/issues/1388))
 
 ## [1.6.0] - 2026-11-16
 - IPFIX collector capabilities: receive and analyze network traffic from remote devices ([#1270](https://github.com/GyulyVGC/sniffnet/pull/1270) — fixes [#303](https://github.com/GyulyVGC/sniffnet/issues/303))

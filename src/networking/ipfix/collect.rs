@@ -77,8 +77,9 @@ pub(crate) fn collect_ipfix(
                 }
                 let _ = socket.set_nonblocking(false);
             }
-            // reset the first packet ticks
-            first_packet_ticks = Some(Instant::now());
+            // reset the first packet ticks, unless no datagram has arrived yet:
+            // ticks tell the GUI that something has reached the collector
+            first_packet_ticks = first_packet_ticks.map(|_| Instant::now());
         }
 
         let recv_res = socket.recv_from(&mut buf);
@@ -524,6 +525,54 @@ mod tests {
             );
         }
         (info, resolutions, all_succeeded)
+    }
+
+    /// The waiting page tells "nothing received" from "no flows yet" by whether ticks have arrived
+    #[test]
+    fn test_collect_ipfix_ticks_only_after_first_datagram() {
+        use crate::mmdb::types::mmdb_reader::MmdbReader;
+        use std::sync::Arc;
+        use std::time::Duration;
+
+        let socket = UdpSocket::bind("127.0.0.1:0").unwrap();
+        socket
+            .set_read_timeout(Some(Duration::from_millis(150)))
+            .unwrap();
+        let collector_addr = socket.local_addr().unwrap();
+        let (tx, rx) = async_channel::unbounded();
+        let (freeze_tx, freeze_rx) = tokio::sync::broadcast::channel(16);
+        let freeze_rxs = (freeze_rx, freeze_tx.subscribe());
+        let collector = std::thread::spawn(move || {
+            let mmdb_readers = MmdbReaders {
+                country: Arc::new(MmdbReader::Empty),
+                asn: Arc::new(MmdbReader::Empty),
+            };
+            let blacklist = IpBlacklist::default();
+            collect_ipfix(0, &socket, &mmdb_readers, &blacklist, &tx, freeze_rxs);
+        });
+
+        // pausing and resuming before anything arrived doesn't make the collector report
+        freeze_tx.send(()).unwrap();
+        freeze_tx.send(()).unwrap();
+        std::thread::sleep(Duration::from_millis(1500));
+        assert!(rx.is_empty());
+
+        // a datagram does, even if none of its flows can be decoded yet
+        let no_template_yet = datagram(&[set(256, &[0xAA; 58])]);
+        let exporter = UdpSocket::bind("127.0.0.1:0").unwrap();
+        exporter.send_to(&no_template_yet, collector_addr).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let tick = loop {
+            if let Ok(msg) = rx.try_recv() {
+                break msg;
+            }
+            assert!(Instant::now() < deadline, "no tick after a datagram");
+            std::thread::sleep(Duration::from_millis(50));
+        };
+        assert!(matches!(tick, BackendTrafficMessage::TickRun(0, ..)));
+
+        drop(rx);
+        collector.join().unwrap();
     }
 
     #[test]

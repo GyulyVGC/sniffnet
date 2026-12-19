@@ -164,6 +164,28 @@ pub fn make_sure_valid_ipfix_translation(language: Language) -> &'static str {
     }
 }
 
+pub fn ipfix_nothing_received_translation(language: Language) -> &'static str {
+    match language {
+        Language::EN => {
+            "Nothing has reached this collector yet: also check that no firewall is blocking incoming UDP traffic on its port."
+        }
+        _ => {
+            "Nothing has reached this collector yet: also check that no firewall is blocking incoming UDP traffic on its port."
+        }
+    }
+}
+
+pub fn ipfix_no_flows_yet_translation(language: Language) -> &'static str {
+    match language {
+        Language::EN => {
+            "IPFIX messages are being received, but no flow could be decoded yet. Waiting for the exporter's templates..."
+        }
+        _ => {
+            "IPFIX messages are being received, but no flow could be decoded yet. Waiting for the exporter's templates..."
+        }
+    }
+}
+
 pub fn disable_update_checks_translation(language: Language) -> &'static str {
     match language {
         Language::EN => "Disable update checks",

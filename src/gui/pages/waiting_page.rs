@@ -12,10 +12,12 @@ use crate::translations::translations::{
 use crate::translations::translations_3::unsupported_link_type_translation;
 use crate::translations::translations_4::reading_from_pcap_translation;
 use crate::translations::translations_6::{
-    invalid_ipfix_received_translation, make_sure_valid_ipfix_translation,
+    invalid_ipfix_received_translation, ipfix_no_flows_yet_translation,
+    ipfix_nothing_received_translation, make_sure_valid_ipfix_translation,
     waiting_ipfix_connections_translation,
 };
 use crate::utils::types::icon::Icon;
+use crate::utils::types::timestamp::Timestamp;
 use iced::widget::{Column, Container, Space, Text};
 use iced::{Alignment, Length};
 use sniffnet_packet_parser::LinkType;
@@ -52,14 +54,22 @@ pub fn waiting_page(sniffer: &Sniffer) -> Option<Container<'_, Message, StyleTyp
             ),
         )
     } else if matches!(cs, CaptureSource::Ipfix(_)) {
-        (
-            Icon::get_hourglass(dots.len()).size(60),
+        // the collector reports nothing until it has received its first datagram
+        let text = if sniffer.info_traffic.last_packet_timestamp == Timestamp::default() {
+            format!(
+                "{}\n\n{}\n{}",
+                waiting_ipfix_connections_translation(language),
+                make_sure_valid_ipfix_translation(language),
+                ipfix_nothing_received_translation(language)
+            )
+        } else {
             format!(
                 "{}\n\n{}",
-                waiting_ipfix_connections_translation(language),
+                ipfix_no_flows_yet_translation(language),
                 make_sure_valid_ipfix_translation(language)
-            ),
-        )
+            )
+        };
+        (Icon::get_hourglass(dots.len()).size(60), text)
     } else if !link_type.is_some_and(LinkType::is_supported) {
         (
             Icon::Forbidden.to_text().size(60),
