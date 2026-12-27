@@ -311,7 +311,7 @@ impl Sniffer {
             Message::UpdateDataRates(per_second) => self.update_data_rates(per_second),
             Message::ReportSortSelection(sort) => self.report_sort_selection(sort),
             Message::OpenWebPage(web_page) => Self::open_web_page(&web_page),
-            Message::StdinOpened(id, result) => self.stdin_opened(id, result),
+            Message::StdinOpened(cap_id, result) => self.stdin_opened(cap_id, result),
             Message::Start => return self.start(),
             Message::Reset => return self.reset(),
             Message::Style(style) => self.style(style),
@@ -1200,14 +1200,17 @@ impl Sniffer {
                 }
 
                 return Task::run(rx, |backend_msg| match backend_msg {
-                    BackendTrafficMessage::TickRun(cap_id, msg, host_msg, pcap_import_complete) => {
-                        Message::TickRun(cap_id, msg, host_msg, pcap_import_complete)
+                    BackendTrafficMessage::TickRun(
+                        cap_id,
+                        msg,
+                        host_msgs,
+                        pcap_import_complete,
+                    ) => Message::TickRun(cap_id, msg, host_msgs, pcap_import_complete),
+                    BackendTrafficMessage::StdinOpened(cap_id, result) => {
+                        Message::StdinOpened(cap_id, result)
                     }
-                    BackendTrafficMessage::StdinOpened(id, result) => {
-                        Message::StdinOpened(id, result)
-                    }
-                    BackendTrafficMessage::PendingHosts(cap_id, host_msg) => {
-                        Message::PendingHosts(cap_id, host_msg)
+                    BackendTrafficMessage::PendingHosts(cap_id, host_msgs) => {
+                        Message::PendingHosts(cap_id, host_msgs)
                     }
                     BackendTrafficMessage::OfflineGap(cap_id, gap) => {
                         Message::OfflineGap(cap_id, gap)
