@@ -5,6 +5,7 @@ use crate::location;
 use crate::networking::types::my_device::MyDevice;
 use crate::translations::translations::network_adapter_translation;
 use crate::translations::translations_4::capture_file_translation;
+use crate::translations::translations_5::traffic_source_translation;
 use crate::translations::translations_6::ipfix_collector_translation;
 use crate::translations::types::language::Language;
 use crate::utils::error_logger::{ErrorLogger, Location};
@@ -264,7 +265,8 @@ impl CaptureSource {
     pub fn title(&self, language: Language) -> &str {
         match self {
             Self::Device(_) => network_adapter_translation(language),
-            Self::File(_) | Self::Stdin(_) => capture_file_translation(language),
+            Self::File(_) => capture_file_translation(language),
+            Self::Stdin(_) => traffic_source_translation(language),
             Self::Ipfix(_) => ipfix_collector_translation(language),
         }
     }
