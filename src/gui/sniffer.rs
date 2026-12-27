@@ -72,6 +72,7 @@ use iced::window::{Id, Level};
 use iced::{Element, Point, Size, Subscription, Task, window};
 use listeners::Process;
 use rfd::FileHandle;
+use sniffnet_packet_parser::LinkType;
 use std::collections::HashMap;
 use std::net::IpAddr;
 use std::path::PathBuf;
@@ -303,21 +304,14 @@ impl Sniffer {
             }
             Message::DeviceSelection(name) => self.device_selection(&name),
             Message::SetCaptureSource(cs_pick) => self.set_capture_source(cs_pick),
-            Message::SelectStdin => self.capture_source = CaptureSource::Stdin(None),
+            Message::SelectStdin => self.select_stdin(),
             Message::ToggleFilters => self.toggle_filters(),
             Message::BpfFilter(value) => self.bpf_filter(value),
             Message::DataUnitSelection(unit) => self.data_unit_selection(unit),
             Message::UpdateDataRates(per_second) => self.update_data_rates(per_second),
             Message::ReportSortSelection(sort) => self.report_sort_selection(sort),
             Message::OpenWebPage(web_page) => Self::open_web_page(&web_page),
-            Message::StdinOpened(id, result) => {
-                if id == self.current_capture_rx.0 {
-                    match result {
-                        Ok(link_type) => self.capture_source.set_link_type(Some(link_type)),
-                        Err(error) => self.capture_error = Some(CaptureError::Fatal(error)),
-                    }
-                }
-            }
+            Message::StdinOpened(id, result) => self.stdin_opened(id, result),
             Message::Start => return self.start(),
             Message::Reset => return self.reset(),
             Message::Style(style) => self.style(style),
@@ -567,6 +561,19 @@ impl Sniffer {
             }
             CaptureSourcePicklist::Device => {
                 self.device_selection(&self.conf.device.device_name.clone());
+            }
+        }
+    }
+
+    fn select_stdin(&mut self) {
+        self.capture_source = CaptureSource::Stdin(None);
+    }
+
+    fn stdin_opened(&mut self, cap_id: usize, result: Result<LinkType, String>) {
+        if cap_id == self.current_capture_rx.0 {
+            match result {
+                Ok(link_type) => self.capture_source.set_link_type(Some(link_type)),
+                Err(error) => self.capture_error = Some(CaptureError::Fatal(error)),
             }
         }
     }
