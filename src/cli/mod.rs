@@ -18,12 +18,12 @@ pub(crate) struct Args {
     /// Start sniffing packets from the supplied network adapter
     #[arg(short, long, value_name = "NAME", default_missing_value = CONF.device.device_name.as_str(), num_args = 0..=1)]
     adapter: Option<String>,
-    /// Set the BPF capture filter (e.g. "tcp port 443")
-    #[arg(short, long, value_name = "EXPRESSION")]
-    filter: Option<String>,
     /// Print the path to the configuration file
     #[arg(short, long, exclusive = true)]
     config_path: bool,
+    /// Set the BPF capture filter
+    #[arg(short, long, value_name = "EXPRESSION")]
+    filter: Option<String>,
     #[cfg(all(windows, not(debug_assertions)))]
     /// Show the logs (stdout and stderr) of the most recent application run
     #[arg(short, long, exclusive = true)]
@@ -31,7 +31,7 @@ pub(crate) struct Args {
     /// Restore default settings
     #[arg(short, long, exclusive = true)]
     restore_default: bool,
-    /// Read a live pcap stream from standard input
+    /// Read a live PCAP stream from standard input
     #[arg(short, long, conflicts_with = "adapter")]
     stdin: bool,
 }

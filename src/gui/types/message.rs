@@ -31,7 +31,7 @@ pub enum Message {
     TickRun(usize, InfoTraffic, Vec<HostMessage>, bool),
     /// Capture source selected from the picklist
     SetCaptureSource(CaptureSourcePicklist),
-    /// Select the pcap stream on standard input
+    /// Select the PCAP stream on standard input
     SelectStdin,
     /// Select network device
     DeviceSelection(String),
@@ -63,7 +63,7 @@ pub enum Message {
     OpenWebPage(WebPage),
     /// Start sniffing packets
     Start,
-    /// Result of reading the pcap header from standard input
+    /// Result of reading the PCAP header from standard input
     StdinOpened(usize, Result<sniffnet_packet_parser::LinkType, String>),
     /// Stop sniffing process and return to initial page
     Reset,
@@ -137,7 +137,7 @@ pub enum Message {
     LatencyMeasured(IpAddr, LatencyStatus),
     /// Launch a new file dialog
     OpenFile(String, FileInfo, fn(String) -> Message),
-    /// Toggle export pcap file
+    /// Toggle export PCAP file
     ToggleExportPcap,
     /// The output PCAP directory has been updated
     OutputPcapDir(String),
@@ -161,7 +161,7 @@ pub enum Message {
     ToggleNotifyUpdates,
     /// Toggle whether to check for new releases
     ToggleDisableUpdateChecks,
-    /// Set the pcap import path
+    /// Set the PCAP import path
     SetPcapImport(String),
     /// Set the IPFIX collector bind address
     SetIpfixAddr(String),
