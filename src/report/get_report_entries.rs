@@ -33,11 +33,8 @@ pub fn get_searched_entries(
             // is this a favorite service?
             let is_favorite_service = favorites.contains_service(&value.service);
             // is this a favorite program?
-            let is_favorite_program = if sniffer.program_lookup.is_some() {
-                favorites.contains_program(&value.program)
-            } else {
-                false
-            };
+            let is_favorite_program =
+                sniffer.program_lookup.is_some() && favorites.contains_program(&value.program);
             let is_favorite = is_favorite_host || is_favorite_service || is_favorite_program;
             sniffer
                 .search
