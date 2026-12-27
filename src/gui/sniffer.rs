@@ -1129,11 +1129,8 @@ impl Sniffer {
             }
             self.conf.export_pcap.sanitize_file_name();
             let pcap_path = self.conf.export_pcap.full_path();
-            let capture_context = if matches!(self.capture_source, CaptureSource::Stdin(_)) {
-                CaptureContext::PendingStdin
-            } else {
-                CaptureContext::new(&self.capture_source, pcap_path.as_ref(), &self.conf.filters)
-            };
+            let capture_context =
+                CaptureContext::new(&self.capture_source, pcap_path.as_ref(), &self.conf.filters);
             self.capture_error = capture_context
                 .error()
                 .map(|e| CaptureError::Fatal(e.to_string()));

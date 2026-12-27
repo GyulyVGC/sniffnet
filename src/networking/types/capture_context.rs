@@ -38,11 +38,24 @@ impl CaptureContext {
         let cap_type = match source {
             CaptureSource::Device(device) => CaptureType::from_device(device, pcap_out_path),
             CaptureSource::File(file) => CaptureType::from_file(&file.path),
-            CaptureSource::Stdin(_) => CaptureType::from_file("-"),
+            CaptureSource::Stdin(_) => return Self::PendingStdin,
             CaptureSource::Ipfix(ipfix) => {
                 return Self::new_ipfix(&ipfix.socket).unwrap_or_else(Self::Error);
             }
         };
+        Self::from_pcap(cap_type, pcap_out_path, filters)
+    }
+
+    /// Call on the capture thread because opening stdin waits for the PCAP header.
+    pub(crate) fn open_stdin(filters: &Filters) -> Self {
+        Self::from_pcap(CaptureType::from_file("-"), None, filters)
+    }
+
+    fn from_pcap(
+        cap_type: Result<CaptureType, String>,
+        pcap_out_path: Option<&String>,
+        filters: &Filters,
+    ) -> Self {
         let mut cap_type = match cap_type {
             Ok(cap) => cap,
             Err(error) => return Self::Error(error),

@@ -37,7 +37,7 @@ pub fn parse_packets(
     let (mut freeze_rx, mut freeze_rx_2) = freeze_rxs;
 
     let capture_context = if matches!(capture_context, CaptureContext::PendingStdin) {
-        let opened = CaptureContext::new(&cs, None, &filters);
+        let opened = CaptureContext::open_stdin(&filters);
         let result = opened
             .link_type()
             .ok_or_else(|| opened.error().unwrap_or_default().to_owned());
@@ -66,6 +66,7 @@ pub fn parse_packets(
 
     let mut resolutions_state = spawn_reverse_dns_pool(mmdb_readers);
 
+    let is_live_capture = cs.supports_live_chart();
     // instant of the first parsed packet plus multiples of 1 second (only used in live captures)
     let mut first_packet_ticks = None;
 
@@ -92,7 +93,7 @@ pub fn parse_packets(
             return;
         }
 
-        if cs.supports_live_chart()
+        if is_live_capture
             && maybe_send_tick(
                 cap_id,
                 &mut info_traffic_msg,
@@ -135,7 +136,7 @@ pub fn parse_packets(
                     let usecs = i64::from(packet.header.ts.tv_usec);
                     let next_packet_timestamp = Timestamp::new(secs, usecs);
 
-                    if matches!(cs, CaptureSource::File(_)) {
+                    if !is_live_capture {
                         maybe_send_tick_import_pcap(
                             cap_id,
                             &mut info_traffic_msg,
