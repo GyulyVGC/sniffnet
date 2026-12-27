@@ -109,12 +109,13 @@ pub fn parse_packets(
         match packet_res {
             Err(e) => {
                 if e == pcap::Error::NoMorePackets {
-                    // send a message including data from the last interval (only happens in offline captures)
+                    // Both files and stdin reach EOF, but only file imports show the full history.
+                    let pcap_import_complete = !is_live_capture;
                     let _ = tx.send_blocking(BackendTrafficMessage::TickRun(
                         cap_id,
                         info_traffic_msg,
                         resolutions_state.new_hosts_to_send(),
-                        true,
+                        pcap_import_complete,
                     ));
                     // wait until there is still some IP address waiting for resolution
                     let mut pending_hosts = Vec::new();

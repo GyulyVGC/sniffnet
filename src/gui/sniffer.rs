@@ -299,8 +299,8 @@ impl Sniffer {
         self.dots_pulse.1 = (self.dots_pulse.1 + 1) % 3;
         match message {
             Message::StartApp(id, show_previews) => return self.start_app(id, show_previews),
-            Message::TickRun(cap_id, msg, host_msgs, no_more_packets) => {
-                self.tick_run(cap_id, msg, host_msgs, no_more_packets);
+            Message::TickRun(cap_id, msg, host_msgs, pcap_import_complete) => {
+                self.tick_run(cap_id, msg, host_msgs, pcap_import_complete);
             }
             Message::DeviceSelection(name) => self.device_selection(&name),
             Message::SetCaptureSource(cs_pick) => self.set_capture_source(cs_pick),
@@ -533,7 +533,7 @@ impl Sniffer {
         cap_id: usize,
         msg: InfoTraffic,
         host_msgs: Vec<HostMessage>,
-        no_more_packets: bool,
+        pcap_import_complete: bool,
     ) {
         if cap_id == self.current_capture_rx.0 {
             for host_msg in host_msgs {
@@ -545,7 +545,7 @@ impl Sniffer {
                     self.handle_program_lookup_result(program_res);
                 }
             }
-            self.refresh_data(msg, no_more_packets);
+            self.refresh_data(msg, pcap_import_complete);
         }
     }
 
@@ -1056,7 +1056,7 @@ impl Sniffer {
         }
     }
 
-    fn refresh_data(&mut self, mut msg: InfoTraffic, no_more_packets: bool) {
+    fn refresh_data(&mut self, mut msg: InfoTraffic, pcap_import_complete: bool) {
         self.info_traffic
             .refresh(&mut msg, &mut self.program_lookup);
         if self
@@ -1083,7 +1083,8 @@ impl Sniffer {
         {
             self.unread_notifications += emitted_notifications;
         }
-        self.traffic_chart.update_charts_data(&msg, no_more_packets);
+        self.traffic_chart
+            .update_charts_data(&msg, pcap_import_complete);
 
         self.combobox_data_states
             .data
@@ -1199,8 +1200,8 @@ impl Sniffer {
                 }
 
                 return Task::run(rx, |backend_msg| match backend_msg {
-                    BackendTrafficMessage::TickRun(cap_id, msg, host_msg, no_more_packets) => {
-                        Message::TickRun(cap_id, msg, host_msg, no_more_packets)
+                    BackendTrafficMessage::TickRun(cap_id, msg, host_msg, pcap_import_complete) => {
+                        Message::TickRun(cap_id, msg, host_msg, pcap_import_complete)
                     }
                     BackendTrafficMessage::StdinOpened(id, result) => {
                         Message::StdinOpened(id, result)
@@ -1673,8 +1674,9 @@ mod tests {
             sniffer.current_capture_rx.0,
             interval,
             vec![],
-            true,
+            false,
         ));
+        assert!(!sniffer.traffic_chart.pcap_import_complete);
         assert!(sniffer.welcome.is_none());
         assert_eq!(sniffer.running_page, Some(RunningPage::Overview));
 
