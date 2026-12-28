@@ -1192,6 +1192,33 @@
       "contributions": [
         "translation"
       ]
+    },
+    {
+      "login": "Mangolito",
+      "name": "Mangolito",
+      "avatar_url": "https://avatars.githubusercontent.com/u/65034032?v=4",
+      "profile": "https://github.com/Mangolito",
+      "contributions": [
+        "financial"
+      ]
+    },
+    {
+      "login": "yig683",
+      "name": "Ali Efe Koçyiğit",
+      "avatar_url": "https://avatars.githubusercontent.com/u/164940458?v=4",
+      "profile": "https://github.com/yig683",
+      "contributions": [
+        "translation"
+      ]
+    },
+    {
+      "login": "denishark333",
+      "name": "SerialHealer_",
+      "avatar_url": "https://avatars.githubusercontent.com/u/108887090?v=4",
+      "profile": "https://www.serialhealer.com.br/",
+      "contributions": [
+        "translation"
+      ]
     }
   ],
   "contributorsPerLine": 7,

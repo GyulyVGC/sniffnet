@@ -9,6 +9,9 @@ All Sniffnet releases with the relative changes are documented in this file.
 - Updated some of the existing translations to v1.6:
   - Sinhala ([#1362](https://github.com/GyulyVGC/sniffnet/pull/1362))
   - Korean ([#1375](https://github.com/GyulyVGC/sniffnet/pull/1375))
+  - Hungarian ([#1383](https://github.com/GyulyVGC/sniffnet/pull/1383))
+  - Turkish ([#1384](https://github.com/GyulyVGC/sniffnet/pull/1384))
+  - Portuguese ([#1391](https://github.com/GyulyVGC/sniffnet/pull/1391))
 - Fix broken Sinhala text rendering (fixes [#1363](https://github.com/GyulyVGC/sniffnet/issues/1363))
 
 ## [1.6.0] - 2026-11-16
