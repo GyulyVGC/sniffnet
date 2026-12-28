@@ -72,6 +72,7 @@ use iced::window::{Id, Level};
 use iced::{Element, Point, Size, Subscription, Task, window};
 use listeners::Process;
 use rfd::FileHandle;
+use sniffnet_packet_parser::LinkType;
 use std::collections::HashMap;
 use std::net::IpAddr;
 use std::path::PathBuf;
@@ -297,18 +298,20 @@ impl Sniffer {
     pub fn update(&mut self, message: Message) -> Task<Message> {
         self.dots_pulse.1 = (self.dots_pulse.1 + 1) % 3;
         match message {
-            Message::StartApp(id) => return self.start_app(id),
-            Message::TickRun(cap_id, msg, host_msgs, no_more_packets) => {
-                self.tick_run(cap_id, msg, host_msgs, no_more_packets);
+            Message::StartApp(id, show_previews) => return self.start_app(id, show_previews),
+            Message::TickRun(cap_id, msg, host_msgs, pcap_import_complete) => {
+                self.tick_run(cap_id, msg, host_msgs, pcap_import_complete);
             }
             Message::DeviceSelection(name) => self.device_selection(&name),
             Message::SetCaptureSource(cs_pick) => self.set_capture_source(cs_pick),
+            Message::SelectStdin => self.select_stdin(),
             Message::ToggleFilters => self.toggle_filters(),
             Message::BpfFilter(value) => self.bpf_filter(value),
             Message::DataUnitSelection(unit) => self.data_unit_selection(unit),
             Message::UpdateDataRates(per_second) => self.update_data_rates(per_second),
             Message::ReportSortSelection(sort) => self.report_sort_selection(sort),
             Message::OpenWebPage(web_page) => Self::open_web_page(&web_page),
+            Message::StdinOpened(cap_id, result) => self.stdin_opened(cap_id, result),
             Message::Start => return self.start(),
             Message::Reset => return self.reset(),
             Message::Style(style) => self.style(style),
@@ -510,14 +513,18 @@ impl Sniffer {
         self.conf.settings.scale_factor
     }
 
-    fn start_app(&mut self, id: Option<Id>) -> Task<Message> {
+    fn start_app(&mut self, id: Option<Id>, show_previews: bool) -> Task<Message> {
         self.id = id;
-        let previews_task = self.start_traffic_previews();
+        let blacklist = self.load_ip_blacklist(self.conf.settings.ip_blacklist.clone());
+        let capture = if show_previews {
+            Task::batch([self.start_traffic_previews(), blacklist])
+        } else {
+            blacklist.chain(Task::done(Message::Start))
+        };
         Task::batch([
             Sniffer::register_sigint_handler(),
             self.check_newer_release(),
-            previews_task,
-            self.load_ip_blacklist(self.conf.settings.ip_blacklist.clone()),
+            capture,
         ])
     }
 
@@ -526,7 +533,7 @@ impl Sniffer {
         cap_id: usize,
         msg: InfoTraffic,
         host_msgs: Vec<HostMessage>,
-        no_more_packets: bool,
+        pcap_import_complete: bool,
     ) {
         if cap_id == self.current_capture_rx.0 {
             for host_msg in host_msgs {
@@ -538,7 +545,7 @@ impl Sniffer {
                     self.handle_program_lookup_result(program_res);
                 }
             }
-            self.refresh_data(msg, no_more_packets);
+            self.refresh_data(msg, pcap_import_complete);
         }
     }
 
@@ -554,6 +561,19 @@ impl Sniffer {
             }
             CaptureSourcePicklist::Device => {
                 self.device_selection(&self.conf.device.device_name.clone());
+            }
+        }
+    }
+
+    fn select_stdin(&mut self) {
+        self.capture_source = CaptureSource::Stdin(None);
+    }
+
+    fn stdin_opened(&mut self, cap_id: usize, result: Result<LinkType, String>) {
+        if cap_id == self.current_capture_rx.0 {
+            match result {
+                Ok(link_type) => self.capture_source.set_link_type(Some(link_type)),
+                Err(error) => self.capture_error = Some(CaptureError::Fatal(error)),
             }
         }
     }
@@ -1036,7 +1056,7 @@ impl Sniffer {
         }
     }
 
-    fn refresh_data(&mut self, mut msg: InfoTraffic, no_more_packets: bool) {
+    fn refresh_data(&mut self, mut msg: InfoTraffic, pcap_import_complete: bool) {
         self.info_traffic
             .refresh(&mut msg, &mut self.program_lookup);
         if self
@@ -1063,7 +1083,8 @@ impl Sniffer {
         {
             self.unread_notifications += emitted_notifications;
         }
-        self.traffic_chart.update_charts_data(&msg, no_more_packets);
+        self.traffic_chart
+            .update_charts_data(&msg, pcap_import_complete);
 
         self.combobox_data_states
             .data
@@ -1105,8 +1126,7 @@ impl Sniffer {
                 .for_each(|(_, chart)| *chart = PreviewChart::new(self.conf.settings.style));
 
             if matches!(&self.capture_source, CaptureSource::Device(_)) {
-                let current_device_name = &self.capture_source.get_name();
-                self.device_selection(current_device_name);
+                self.device_selection(&self.capture_source.get_name());
             }
             self.conf.export_pcap.sanitize_file_name();
             let pcap_path = self.conf.export_pcap.full_path();
@@ -1180,11 +1200,17 @@ impl Sniffer {
                 }
 
                 return Task::run(rx, |backend_msg| match backend_msg {
-                    BackendTrafficMessage::TickRun(cap_id, msg, host_msg, no_more_packets) => {
-                        Message::TickRun(cap_id, msg, host_msg, no_more_packets)
+                    BackendTrafficMessage::TickRun(
+                        cap_id,
+                        msg,
+                        host_msgs,
+                        pcap_import_complete,
+                    ) => Message::TickRun(cap_id, msg, host_msgs, pcap_import_complete),
+                    BackendTrafficMessage::StdinOpened(cap_id, result) => {
+                        Message::StdinOpened(cap_id, result)
                     }
-                    BackendTrafficMessage::PendingHosts(cap_id, host_msg) => {
-                        Message::PendingHosts(cap_id, host_msg)
+                    BackendTrafficMessage::PendingHosts(cap_id, host_msgs) => {
+                        Message::PendingHosts(cap_id, host_msgs)
                     }
                     BackendTrafficMessage::OfflineGap(cap_id, gap) => {
                         Message::OfflineGap(cap_id, gap)
@@ -1199,6 +1225,9 @@ impl Sniffer {
     }
 
     fn reset(&mut self) -> Task<Message> {
+        if matches!(self.capture_source, CaptureSource::Stdin(_)) {
+            return self.quit();
+        }
         // close capture channel to kill previous captures
         if let Some(rx) = &self.current_capture_rx.1 {
             rx.close();
@@ -1572,7 +1601,8 @@ impl Sniffer {
     pub fn is_capture_source_consistent(&self) -> bool {
         matches!(
             (self.conf.capture_source_picklist, &self.capture_source),
-            (CaptureSourcePicklist::Device, CaptureSource::Device(_))
+            (_, CaptureSource::Stdin(_))
+                | (CaptureSourcePicklist::Device, CaptureSource::Device(_))
                 | (CaptureSourcePicklist::File, CaptureSource::File(_))
                 | (CaptureSourcePicklist::Ipfix, CaptureSource::Ipfix(_))
         )
@@ -1630,6 +1660,34 @@ mod tests {
     use crate::notifications::types::sound::Sound;
     use crate::report::types::sort_type::SortType;
     use crate::{ByteMultiple, Language, RunningPage, Sniffer, StyleType};
+
+    #[test]
+    #[parallel]
+    fn stdin_results_stay_open_until_stop_is_confirmed() {
+        use crate::networking::types::capture_context::CaptureSource;
+        use crate::networking::types::info_traffic::InfoTraffic;
+
+        let mut sniffer = Sniffer::new(Conf::default());
+        sniffer.welcome = None;
+        sniffer.capture_source = CaptureSource::Stdin(None);
+        sniffer.running_page = Some(RunningPage::Overview);
+        let mut interval = InfoTraffic::default();
+        interval.tot_data_info = DataInfo::new_for_tests(1, 0, 64, 0);
+        sniffer.update(Message::TickRun(
+            sniffer.current_capture_rx.0,
+            interval,
+            vec![],
+            false,
+        ));
+        assert!(!sniffer.traffic_chart.pcap_import_complete);
+        assert!(sniffer.welcome.is_none());
+        assert_eq!(sniffer.running_page, Some(RunningPage::Overview));
+
+        sniffer.update(Message::ResetButtonPressed);
+        assert_eq!(sniffer.modal, Some(MyModal::Reset));
+        sniffer.update(Message::ReturnKeyPressed);
+        assert!(matches!(sniffer.welcome, Some((false, _))));
+    }
 
     #[test]
     #[parallel]

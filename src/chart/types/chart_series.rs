@@ -13,7 +13,7 @@ impl ChartSeries {
         &mut self,
         point: (f32, f32),
         is_live_capture: bool,
-        no_more_packets: bool,
+        pcap_import_complete: bool,
     ) {
         // update spline
         let spline = &mut self.spline;
@@ -29,7 +29,7 @@ impl ChartSeries {
             all_time.push(point);
 
             // if we reached the end of the PCAP, reduce all time data into spline
-            if no_more_packets {
+            if pcap_import_complete {
                 reduce_all_time_data(all_time);
                 let keys = all_time
                     .iter()
@@ -219,7 +219,7 @@ mod tests {
             thumbnail: false,
             is_live_capture: true,
             first_packet_timestamp: Timestamp::default(),
-            no_more_packets: false,
+            pcap_import_complete: false,
         };
         let mut info_traffic = InfoTraffic::default();
         info_traffic.tot_data_info = tot_data_info;

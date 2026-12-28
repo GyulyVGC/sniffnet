@@ -58,7 +58,7 @@ pub struct TrafficChart {
     /// Whether this is a live capture
     pub is_live_capture: bool,
     /// Whether this is a terminated offline capture
-    pub no_more_packets: bool,
+    pub pcap_import_complete: bool,
     /// Timestamp of the first packet displayed in the chart
     pub first_packet_timestamp: Timestamp,
 }
@@ -80,13 +80,17 @@ impl TrafficChart {
             style,
             thumbnail: false,
             is_live_capture: true,
-            no_more_packets: false,
+            pcap_import_complete: false,
             first_packet_timestamp: Timestamp::default(),
         }
     }
 
-    pub fn update_charts_data(&mut self, info_traffic_msg: &InfoTraffic, no_more_packets: bool) {
-        self.no_more_packets = no_more_packets;
+    pub fn update_charts_data(
+        &mut self,
+        info_traffic_msg: &InfoTraffic,
+        pcap_import_complete: bool,
+    ) {
+        self.pcap_import_complete = pcap_import_complete;
 
         if self.ticks == 0 {
             self.first_packet_timestamp = info_traffic_msg.last_packet_timestamp;
@@ -120,22 +124,25 @@ impl TrafficChart {
 
         // update sent bytes traffic data
         self.out_bytes
-            .update_series(out_bytes_point, self.is_live_capture, no_more_packets);
+            .update_series(out_bytes_point, self.is_live_capture, pcap_import_complete);
         self.min_bytes = self.out_bytes.get_min();
 
         // update received bytes traffic data
         self.in_bytes
-            .update_series(in_bytes_point, self.is_live_capture, no_more_packets);
+            .update_series(in_bytes_point, self.is_live_capture, pcap_import_complete);
         self.max_bytes = self.in_bytes.get_max();
 
         // update sent packets traffic data
-        self.out_packets
-            .update_series(out_packets_point, self.is_live_capture, no_more_packets);
+        self.out_packets.update_series(
+            out_packets_point,
+            self.is_live_capture,
+            pcap_import_complete,
+        );
         self.min_packets = self.out_packets.get_min();
 
         // update received packets traffic data
         self.in_packets
-            .update_series(in_packets_point, self.is_live_capture, no_more_packets);
+            .update_series(in_packets_point, self.is_live_capture, pcap_import_complete);
         self.max_packets = self.in_packets.get_max();
     }
 
@@ -166,7 +173,7 @@ impl TrafficChart {
                 Row::new()
                     .padding(Padding::new(8.0).bottom(15).left(55).right(25))
                     .width(Length::Fill)
-                    .push(if self.no_more_packets {
+                    .push(if self.pcap_import_complete {
                         Some(iced::widget::Text::new(get_formatted_timestamp(ts_1)).size(12.5))
                     } else {
                         None
@@ -223,7 +230,7 @@ impl TrafficChart {
             return 0.0..0.1;
         }
 
-        let first_time_displayed = if self.no_more_packets {
+        let first_time_displayed = if self.pcap_import_complete {
             0
         } else {
             self.ticks.saturating_sub(30)

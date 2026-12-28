@@ -15,6 +15,7 @@ use crate::translations::translations_6::{
     invalid_ipfix_received_translation, make_sure_valid_ipfix_translation,
     waiting_ipfix_connections_translation,
 };
+use crate::translations::translations_7::waiting_stdin_translation;
 use crate::utils::types::icon::Icon;
 use iced::widget::{Column, Container, Space, Text};
 use iced::{Alignment, Length};
@@ -59,6 +60,12 @@ pub fn waiting_page(sniffer: &Sniffer) -> Option<Container<'_, Message, StyleTyp
                 waiting_ipfix_connections_translation(language),
                 make_sure_valid_ipfix_translation(language)
             ),
+        )
+    } else if matches!(cs, CaptureSource::Stdin(_)) && link_type.is_none_or(LinkType::is_supported)
+    {
+        (
+            Icon::get_hourglass(dots.len()).size(60),
+            waiting_stdin_translation(language).to_string(),
         )
     } else if !link_type.is_some_and(LinkType::is_supported) {
         (
