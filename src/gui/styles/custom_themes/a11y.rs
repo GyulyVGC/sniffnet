@@ -3,18 +3,23 @@
 //! Themes optimized for Accessibility
 //! <https://github.com/GyulyVGC/sniffnet/pull/785>
 
-use iced::color;
-
+use crate::gui::styles::style_constants::{RED_ALERT_COLOR_DAILY, RED_ALERT_COLOR_NIGHTLY};
 use crate::gui::styles::types::palette::Palette;
 use crate::gui::styles::types::palette_extension::PaletteExtension;
+use iced::color;
 
 pub static A11Y_DARK_PALETTE: std::sync::LazyLock<Palette> = std::sync::LazyLock::new(|| Palette {
-    primary: color!(0x0f1e3c),
-    secondary: color!(0xFCB608),
+    background: color!(0x0f1e3c),
+    accent: color!(0xFCB608),
     outgoing: color!(0x0BB1FC),
-    starred: color!(0xFBFF0F),
-    text_headers: color!(0x081020),
+    text_header: color!(0x081020),
+    header: color!(0xFCB608),
+    footer: color!(0xFCB608),
+    incoming: color!(0xFCB608),
+    text_footer: color!(0x081020),
+    gradient: color!(0xb35900),
     text_body: color!(0xdddddd),
+    danger: RED_ALERT_COLOR_NIGHTLY,
 });
 
 pub static A11Y_DARK_PALETTE_EXTENSION: std::sync::LazyLock<PaletteExtension> =
@@ -22,12 +27,17 @@ pub static A11Y_DARK_PALETTE_EXTENSION: std::sync::LazyLock<PaletteExtension> =
 
 pub static A11Y_LIGHT_PALETTE: std::sync::LazyLock<Palette> =
     std::sync::LazyLock::new(|| Palette {
-        primary: color!(0xFFFFFF),
-        secondary: color!(0xB30000),
+        background: color!(0xFFFFFF),
+        accent: color!(0xB30000),
         outgoing: color!(0x004ECC),
-        starred: color!(0xC25E00),
-        text_headers: color!(0xFFFFFF),
+        text_header: color!(0xFFFFFF),
+        header: color!(0xB30000),
+        footer: color!(0xB30000),
+        incoming: color!(0xB30000),
+        text_footer: color!(0xFFFFFF),
+        gradient: color!(0xb35900),
         text_body: color!(0x081020),
+        danger: RED_ALERT_COLOR_DAILY,
     });
 
 pub static A11Y_LIGHT_PALETTE_EXTENSION: std::sync::LazyLock<PaletteExtension> =
