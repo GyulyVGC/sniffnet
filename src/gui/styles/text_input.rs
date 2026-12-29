@@ -54,14 +54,14 @@ impl TextInputType {
         let colors = style.get_palette();
         let ext = style.get_extension();
         Style {
-            background: Background::Color(colors.primary),
+            background: Background::Color(colors.background),
             border: Border {
                 radius: TEXT_INPUT_BORDER_RADIUS.into(),
                 width: BORDER_WIDTH,
-                color: colors.secondary, // match self {
-                                         // TextInputType::Error => ext.red_alert_color,
-                                         //     _ => colors.secondary,
-                                         // },
+                color: colors.accent, // match self {
+                                      // TextInputType::Error => ext.red_alert_color,
+                                      //     _ => colors.secondary,
+                                      // },
             },
             icon: Color {
                 a: ext.alpha_chart_badge,
@@ -116,10 +116,10 @@ impl TextInputType {
             border: Border {
                 radius: TEXT_INPUT_BORDER_RADIUS.into(),
                 width: BORDER_WIDTH,
-                color: colors.secondary, // match self {
-                                         // TextInputType::Error => ext.red_alert_color,
-                                         //     _ => colors.secondary,
-                                         // },
+                color: colors.accent, // match self {
+                                      // TextInputType::Error => ext.red_alert_color,
+                                      //     _ => colors.secondary,
+                                      // },
             },
             icon: Color {
                 a: ext.alpha_chart_badge,

@@ -49,24 +49,24 @@ impl TextType {
 pub fn highlight(style: &StyleType, element: TextType) -> Color {
     let colors = style.get_palette();
     let ext = style.get_extension();
-    let secondary = colors.secondary;
+    let accent = colors.accent;
     let is_nightly = style.get_extension().is_nightly;
     match element {
         TextType::Title => {
             let (p1, c) = if is_nightly { (0.6, 1.0) } else { (0.9, 0.7) };
             Color {
-                r: c * (1.0 - p1) + secondary.r * p1,
-                g: c * (1.0 - p1) + secondary.g * p1,
-                b: c * (1.0 - p1) + secondary.b * p1,
+                r: c * (1.0 - p1) + accent.r * p1,
+                g: c * (1.0 - p1) + accent.g * p1,
+                b: c * (1.0 - p1) + accent.b * p1,
                 a: 1.0,
             }
         }
         TextType::Subtitle => {
             let (p1, c) = if is_nightly { (0.4, 1.0) } else { (0.6, 0.7) };
             Color {
-                r: c * (1.0 - p1) + secondary.r * p1,
-                g: c * (1.0 - p1) + secondary.g * p1,
-                b: c * (1.0 - p1) + secondary.b * p1,
+                r: c * (1.0 - p1) + accent.r * p1,
+                g: c * (1.0 - p1) + accent.g * p1,
+                b: c * (1.0 - p1) + accent.b * p1,
                 a: 1.0,
             }
         }
@@ -74,11 +74,11 @@ pub fn highlight(style: &StyleType, element: TextType) -> Color {
             if !(0.0..=1.0).contains(&n) {
                 n = 1.0;
             }
-            Color { a: n, ..secondary }
+            Color { a: n, ..accent }
         }
-        TextType::Incoming => colors.secondary,
+        TextType::Incoming => colors.incoming,
         TextType::Outgoing => colors.outgoing,
-        TextType::Danger | TextType::Sponsor => ext.red_alert_color,
+        TextType::Danger | TextType::Sponsor => colors.danger,
         TextType::Standard => colors.text_body,
         TextType::Dimmed => Color {
             a: ext.alpha_chart_badge,
@@ -86,7 +86,7 @@ pub fn highlight(style: &StyleType, element: TextType) -> Color {
         },
         TextType::DimmedIncoming => Color {
             a: ext.alpha_chart_badge,
-            ..colors.secondary
+            ..colors.incoming
         },
         TextType::DimmedOutgoing => Color {
             a: ext.alpha_chart_badge,

@@ -22,7 +22,7 @@ impl TogglerType {
         let bg_color = if is_active {
             Color {
                 a: ext.alpha_chart_badge,
-                ..colors.secondary
+                ..colors.accent
             }
         } else {
             ext.buttons_color
@@ -31,10 +31,10 @@ impl TogglerType {
             background: Background::Color(bg_color),
             background_border_width: BORDER_WIDTH,
             background_border_color: bg_color,
-            foreground: Background::Color(colors.primary),
+            foreground: Background::Color(colors.background),
             foreground_border_width: BORDER_WIDTH,
             foreground_border_color: if is_active {
-                colors.secondary
+                colors.accent
             } else {
                 Color::TRANSPARENT
             },
@@ -51,7 +51,7 @@ impl TogglerType {
         let bg_color = if is_active {
             Color {
                 a: ext.alpha_chart_badge,
-                ..colors.secondary
+                ..colors.accent
             }
         } else {
             ext.buttons_color
@@ -59,11 +59,11 @@ impl TogglerType {
         Style {
             background: Background::Color(bg_color),
             background_border_width: BORDER_WIDTH,
-            background_border_color: colors.secondary,
-            foreground: Background::Color(colors.primary),
+            background_border_color: colors.accent,
+            foreground: Background::Color(colors.background),
             foreground_border_width: BORDER_WIDTH,
             foreground_border_color: if is_active {
-                colors.secondary
+                colors.accent
             } else {
                 Color::TRANSPARENT
             },

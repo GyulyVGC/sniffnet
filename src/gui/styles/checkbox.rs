@@ -27,7 +27,7 @@ impl CheckboxType {
             border: Border {
                 radius: CHECKBOX_BORDER_RADIUS.into(),
                 width: if is_checked { BORDER_WIDTH } else { 0.0 },
-                color: colors.secondary,
+                color: colors.accent,
             },
             text_color: None,
         }
@@ -43,7 +43,7 @@ impl CheckboxType {
             border: Border {
                 radius: CHECKBOX_BORDER_RADIUS.into(),
                 width: BORDER_WIDTH,
-                color: colors.secondary,
+                color: colors.accent,
             },
             text_color: None,
         }
@@ -67,7 +67,7 @@ impl CheckboxType {
                 width: if is_checked { BORDER_WIDTH } else { 0.0 },
                 color: Color {
                     a: ext.alpha_chart_badge,
-                    ..colors.secondary
+                    ..colors.accent
                 },
             },
             text_color: Some(Color {

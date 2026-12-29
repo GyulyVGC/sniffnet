@@ -13,7 +13,7 @@ impl DonutType {
         let colors = style.get_palette();
         let ext = style.get_extension();
         Style {
-            incoming: colors.secondary,
+            incoming: colors.incoming,
             outgoing: colors.outgoing,
             text_color: colors.text_body,
             dropped: ext.buttons_color,

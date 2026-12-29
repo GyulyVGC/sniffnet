@@ -281,7 +281,7 @@ impl TrafficChart {
 
     fn series_color(&self, direction: TrafficDirection) -> RGBColor {
         match direction {
-            TrafficDirection::Incoming => to_rgb_color(self.style.get_palette().secondary),
+            TrafficDirection::Incoming => to_rgb_color(self.style.get_palette().incoming),
             TrafficDirection::Outgoing => to_rgb_color(self.style.get_palette().outgoing),
         }
     }

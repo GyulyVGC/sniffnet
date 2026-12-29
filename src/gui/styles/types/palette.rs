@@ -1,5 +1,3 @@
-//! Module defining the `Colors` struct, which defines the colors in use in the GUI.
-
 use std::hash::{Hash, Hasher};
 use std::path::Path;
 
@@ -28,72 +26,91 @@ pub struct Palette {
         deserialize_with = "deserialize_color",
         serialize_with = "serialize_color"
     )]
-    pub primary: Color,
+    pub background: Color,
     /// Secondary color of the GUI (incoming connections, header, footer, buttons' borders, radio selection)
     #[serde(
         deserialize_with = "deserialize_color",
         serialize_with = "serialize_color"
     )]
-    pub secondary: Color,
+    pub accent: Color,
     /// Color of outgoing connections
     #[serde(
         deserialize_with = "deserialize_color",
         serialize_with = "serialize_color"
     )]
     pub outgoing: Color,
-    /// Color of favorites' star symbol
-    #[serde(
-        deserialize_with = "deserialize_color",
-        serialize_with = "serialize_color"
-    )]
-    pub starred: Color,
-    /// Color of header and footer text
-    #[serde(
-        deserialize_with = "deserialize_color",
-        serialize_with = "serialize_color"
-    )]
-    pub text_headers: Color,
     /// Color of body and buttons text
     #[serde(
         deserialize_with = "deserialize_color",
         serialize_with = "serialize_color"
     )]
     pub text_body: Color,
+    /// Color of header and footer text
+    #[serde(
+        deserialize_with = "deserialize_color",
+        serialize_with = "serialize_color"
+    )]
+    pub text_header: Color,
+    #[serde(
+        deserialize_with = "deserialize_color",
+        serialize_with = "serialize_color"
+    )]
+    pub header: Color,
+    #[serde(
+        deserialize_with = "deserialize_color",
+        serialize_with = "serialize_color"
+    )]
+    pub footer: Color,
+    #[serde(
+        deserialize_with = "deserialize_color",
+        serialize_with = "serialize_color"
+    )]
+    pub incoming: Color,
+    #[serde(
+        deserialize_with = "deserialize_color",
+        serialize_with = "serialize_color"
+    )]
+    pub text_footer: Color,
+    #[serde(
+        deserialize_with = "deserialize_color",
+        serialize_with = "serialize_color"
+    )]
+    pub gradient: Color,
+    #[serde(
+        deserialize_with = "deserialize_color",
+        serialize_with = "serialize_color"
+    )]
+    pub danger: Color,
 }
 
 impl Palette {
     pub fn generate_buttons_color(self) -> Color {
-        let primary = self.primary;
-        let is_nightly = primary.r + primary.g + primary.b <= 1.5;
+        let background = self.background;
+        let is_nightly = background.r + background.g + background.b <= 1.5;
         if is_nightly {
             Color {
-                r: f32::min(primary.r + 0.15, 1.0),
-                g: f32::min(primary.g + 0.15, 1.0),
-                b: f32::min(primary.b + 0.15, 1.0),
+                r: f32::min(background.r + 0.15, 1.0),
+                g: f32::min(background.g + 0.15, 1.0),
+                b: f32::min(background.b + 0.15, 1.0),
                 a: 1.0,
             }
         } else {
             Color {
-                r: f32::max(primary.r - 0.15, 0.0),
-                g: f32::max(primary.g - 0.15, 0.0),
-                b: f32::max(primary.b - 0.15, 0.0),
+                r: f32::max(background.r - 0.15, 0.0),
+                g: f32::max(background.g - 0.15, 0.0),
+                b: f32::max(background.b - 0.15, 0.0),
                 a: 1.0,
             }
         }
     }
 
     pub fn generate_palette_extension(self) -> PaletteExtension {
-        let primary = self.primary;
-        let is_nightly = primary.r + primary.g + primary.b <= 1.5;
+        let background = self.background;
+        let is_nightly = background.r + background.g + background.b <= 1.5;
         let alpha_chart_badge = if is_nightly { 0.3 } else { 0.5 };
         let alpha_round_borders = if is_nightly { 0.3 } else { 0.6 };
         let alpha_round_containers = if is_nightly { 0.12 } else { 0.24 };
         let buttons_color = self.generate_buttons_color();
-        let red_alert_color = if is_nightly {
-            RED_ALERT_COLOR_NIGHTLY
-        } else {
-            RED_ALERT_COLOR_DAILY
-        };
 
         PaletteExtension {
             is_nightly,
@@ -101,7 +118,6 @@ impl Palette {
             alpha_round_borders,
             alpha_round_containers,
             buttons_color,
-            red_alert_color,
         }
     }
 
@@ -118,20 +134,44 @@ impl Palette {
         // manually deserialize it,
         // because using the derived impl accepts as valid everything (for config purposes)
         let toml: toml::Value = toml::from_str(&toml_str).ok()?;
-        let primary = toml.get("primary").cloned()?;
-        let secondary = toml.get("secondary").cloned()?;
-        let outgoing = toml.get("outgoing").cloned()?;
-        let starred = toml.get("starred").cloned()?;
-        let text_headers = toml.get("text_headers").cloned()?;
-        let text_body = toml.get("text_body").cloned()?;
+
+        let extract_color = |key: &str| deserialize_color_inner(toml.get(key)?.clone());
+
+        // mandatory colors
+        let background = extract_color("background").or_else(|| extract_color("primary"))?;
+        let accent = extract_color("accent").or_else(|| extract_color("secondary"))?;
+        let outgoing = extract_color("outgoing")?;
+        let text_body = extract_color("text_body")?;
+        let text_header = extract_color("text_header").or_else(|| extract_color("text_headers"))?;
+
+        let is_nightly = background.r + background.g + background.b <= 1.5;
+
+        // optional colors
+        let header = extract_color("header").unwrap_or(accent);
+        let footer = extract_color("footer").unwrap_or(header);
+        let incoming = extract_color("incoming").unwrap_or(accent);
+        let text_footer = extract_color("text_footer").unwrap_or(text_header);
+        let gradient = extract_color("gradient").unwrap_or(outgoing);
+        let danger = extract_color("danger").unwrap_or_else(|| {
+            if is_nightly {
+                RED_ALERT_COLOR_NIGHTLY
+            } else {
+                RED_ALERT_COLOR_DAILY
+            }
+        });
 
         Some(Self {
-            primary: deserialize_color_inner(primary)?,
-            secondary: deserialize_color_inner(secondary)?,
-            outgoing: deserialize_color_inner(outgoing)?,
-            starred: deserialize_color_inner(starred)?,
-            text_headers: deserialize_color_inner(text_headers)?,
-            text_body: deserialize_color_inner(text_body)?,
+            background,
+            accent,
+            outgoing,
+            text_body,
+            text_header,
+            header,
+            footer,
+            incoming,
+            text_footer,
+            gradient,
+            danger,
         })
     }
 }
@@ -145,20 +185,30 @@ impl Default for Palette {
 impl Hash for Palette {
     fn hash<H: Hasher>(&self, state: &mut H) {
         let Palette {
-            primary,
-            secondary,
+            background,
+            accent,
             outgoing,
-            starred,
-            text_headers,
             text_body,
+            text_header,
+            header,
+            footer,
+            incoming,
+            text_footer,
+            gradient,
+            danger,
         } = self;
 
-        color_hash(*primary, state);
-        color_hash(*secondary, state);
+        color_hash(*background, state);
+        color_hash(*accent, state);
         color_hash(*outgoing, state);
-        color_hash(*starred, state);
-        color_hash(*text_headers, state);
         color_hash(*text_body, state);
+        color_hash(*text_header, state);
+        color_hash(*header, state);
+        color_hash(*footer, state);
+        color_hash(*incoming, state);
+        color_hash(*text_footer, state);
+        color_hash(*gradient, state);
+        color_hash(*danger, state);
     }
 }
 

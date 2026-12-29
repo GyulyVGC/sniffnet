@@ -69,7 +69,7 @@ impl Base for StyleType {
     fn base(&self) -> Style {
         let colors = self.get_palette();
         Style {
-            background_color: colors.primary,
+            background_color: colors.background,
             text_color: colors.text_body,
         }
     }

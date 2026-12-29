@@ -13,7 +13,6 @@ use crate::gui::styles::rule::RuleType;
 use crate::gui::styles::scrollbar::ScrollbarType;
 use crate::gui::styles::style_constants::{BORDER_WIDTH, FONT_SIZE_SUBTITLE};
 use crate::gui::styles::text::TextType;
-use crate::gui::styles::types::gradient_type::GradientType;
 use crate::gui::styles::types::palette::Palette;
 use crate::gui::styles::types::palette_extension::PaletteExtension;
 use crate::gui::types::message::Message;
@@ -74,9 +73,10 @@ pub fn settings_style_page(sniffer: &Sniffer) -> Container<'_, Message, StyleTyp
 }
 
 fn gradients_row<'a>(
-    color_gradient: GradientType,
+    color_gradient: bool,
     language: Language,
 ) -> row::Wrapping<'a, Message, StyleType> {
+    // TODO: use a toggler instead of two buttons
     Row::new()
         .align_y(Alignment::Center)
         .spacing(10)
@@ -94,29 +94,8 @@ fn gradients_row<'a>(
             )
             .padding(0)
             .height(20.0)
-            .width(if color_gradient.eq(&GradientType::None) {
-                60
-            } else {
-                20
-            })
-            .on_press(Message::GradientsSelection(GradientType::None)),
-        )
-        .push(
-            button(
-                Icon::Waves
-                    .to_text()
-                    .align_y(Alignment::Center)
-                    .align_x(Alignment::Center)
-                    .size(13),
-            )
-            .padding(0)
-            .height(20.0)
-            .width(if color_gradient.eq(&GradientType::Mild) {
-                60
-            } else {
-                20
-            })
-            .on_press(Message::GradientsSelection(GradientType::Mild)),
+            .width(if !color_gradient { 60 } else { 20 })
+            .on_press(Message::GradientsSelection(false)),
         )
         .push(
             button(
@@ -128,12 +107,8 @@ fn gradients_row<'a>(
             )
             .padding(0)
             .height(20.0)
-            .width(if color_gradient.eq(&GradientType::Wild) {
-                60
-            } else {
-                20
-            })
-            .on_press(Message::GradientsSelection(GradientType::Wild)),
+            .width(if color_gradient { 60 } else { 20 })
+            .on_press(Message::GradientsSelection(true)),
         )
         .wrap()
 }
@@ -177,6 +152,7 @@ fn get_palette_container<'a>(
         .on_press(Message::Style(on_press))
 }
 
+// TODO: improve with more colors?
 fn get_palette_rule<'a>(
     palette: Palette,
     buttons_color: Color,
@@ -188,12 +164,12 @@ fn get_palette_rule<'a>(
             .push(
                 Row::new()
                     .width(120)
-                    .push(RuleType::PaletteColor(palette.primary).horizontal(height)),
+                    .push(RuleType::PaletteColor(palette.background).horizontal(height)),
             )
             .push(
                 Row::new()
                     .width(80)
-                    .push(RuleType::PaletteColor(palette.secondary).horizontal(height)),
+                    .push(RuleType::PaletteColor(palette.accent).horizontal(height)),
             )
             .push(
                 Row::new()

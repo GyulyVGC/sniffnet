@@ -1,7 +1,6 @@
 use crate::gui::components::types::my_modal::MyModal;
 use crate::gui::pages::types::running_page::RunningPage;
 use crate::gui::pages::types::settings_page::SettingsPage;
-use crate::gui::styles::types::gradient_type::GradientType;
 use crate::gui::types::favorite::FavoriteKey;
 use crate::gui::types::update_status::UpdateStatus;
 use crate::networking::traffic_preview::TrafficPreview;
@@ -110,7 +109,7 @@ pub enum Message {
     /// Emit when the main window be focused
     WindowFocused,
     /// Enable or disable gradients
-    GradientsSelection(GradientType),
+    GradientsSelection(bool),
     /// Set UI scale factor
     ChangeScaleFactor(f32),
     /// The app window position has been changed

@@ -7,7 +7,6 @@ use crate::gui::styles::rule::RuleType;
 use crate::gui::styles::scrollbar::ScrollbarType;
 use crate::gui::styles::style_constants::{FONT_SIZE_FOOTER, FONT_SIZE_TITLE, TOOLTIP_DELAY};
 use crate::gui::styles::text::TextType;
-use crate::gui::styles::types::gradient_type::GradientType;
 use crate::gui::types::message::Message;
 use crate::gui::types::settings::Settings;
 use crate::gui::types::timing_events::TimingEvents;
@@ -133,10 +132,7 @@ fn page_content<'a>(sniffer: &Sniffer, key: &AddressPortPair) -> Container<'a, M
         .class(ContainerType::Modal)
 }
 
-fn page_header<'a>(
-    color_gradient: GradientType,
-    language: Language,
-) -> Container<'a, Message, StyleType> {
+fn page_header<'a>(color_gradient: bool, language: Language) -> Container<'a, Message, StyleType> {
     Container::new(
         Row::new()
             .push(Space::new().width(Length::Fill))
@@ -156,7 +152,7 @@ fn page_header<'a>(
     .align_y(Alignment::Center)
     .height(40.0)
     .width(Length::Fill)
-    .class(ContainerType::Gradient(color_gradient))
+    .class(ContainerType::Header(color_gradient))
 }
 
 #[allow(clippy::too_many_lines)]

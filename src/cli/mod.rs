@@ -123,7 +123,6 @@ mod tests {
 
     use crate::gui::pages::types::running_page::RunningPage;
     use crate::gui::pages::types::settings_page::SettingsPage;
-    use crate::gui::styles::types::gradient_type::GradientType;
     use crate::gui::types::conf::Conf;
     use crate::gui::types::config_updates::ConfigUpdates;
     use crate::gui::types::config_window::ConfigWindow;
@@ -217,7 +216,7 @@ mod tests {
         assert_eq!(Conf::load(), Conf::default());
         let modified_conf = Conf {
             settings: Settings {
-                color_gradient: GradientType::Wild,
+                color_gradient: true,
                 language: Language::ZH,
                 scale_factor: 0.65,
                 expanded_view: true,

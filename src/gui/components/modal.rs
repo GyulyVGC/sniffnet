@@ -9,7 +9,6 @@ use crate::gui::styles::button::ButtonType;
 use crate::gui::styles::container::ContainerType;
 use crate::gui::styles::rule::RuleType;
 use crate::gui::styles::style_constants::FONT_SIZE_TITLE;
-use crate::gui::styles::types::gradient_type::GradientType;
 use crate::gui::types::config_updates::ConfigUpdates;
 use crate::gui::types::message::Message;
 use crate::gui::types::update_status::UpdateStatus;
@@ -24,7 +23,7 @@ use crate::{Language, StyleType};
 
 pub fn get_exit_overlay<'a>(
     message: Message,
-    color_gradient: GradientType,
+    color_gradient: bool,
     language: Language,
 ) -> Container<'a, Message, StyleType> {
     let row_buttons = confirm_button_row(language, message);
@@ -48,7 +47,7 @@ pub fn get_exit_overlay<'a>(
 }
 
 pub fn get_clear_all_overlay<'a>(
-    color_gradient: GradientType,
+    color_gradient: bool,
     language: Language,
 ) -> Container<'a, Message, StyleType> {
     let row_buttons = confirm_button_row(language, Message::ClearAllNotifications);
@@ -72,7 +71,7 @@ pub fn get_clear_all_overlay<'a>(
 }
 
 pub fn get_update_status_overlay<'a>(
-    color_gradient: GradientType,
+    color_gradient: bool,
     language: Language,
     config_updates: ConfigUpdates,
     update_status: &UpdateStatus,
@@ -124,7 +123,7 @@ pub fn get_update_status_overlay<'a>(
 }
 
 fn get_modal_header<'a>(
-    color_gradient: GradientType,
+    color_gradient: bool,
     language: Language,
     title: &'static str,
 ) -> Container<'a, Message, StyleType> {
@@ -147,7 +146,7 @@ fn get_modal_header<'a>(
     .align_y(Alignment::Center)
     .height(40)
     .width(Length::Fill)
-    .class(ContainerType::Gradient(color_gradient))
+    .class(ContainerType::Header(color_gradient))
 }
 
 fn confirm_button_row<'a>(language: Language, message: Message) -> Row<'a, Message, StyleType> {

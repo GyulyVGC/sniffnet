@@ -6,7 +6,6 @@ use crate::gui::styles::button::ButtonType;
 use crate::gui::styles::container::ContainerType;
 use crate::gui::styles::style_constants::{FONT_SIZE_FOOTER, FONT_SIZE_TITLE, TOOLTIP_DELAY};
 use crate::gui::styles::text::TextType;
-use crate::gui::styles::types::gradient_type::GradientType;
 use crate::gui::styles::types::style_type::StyleType;
 use crate::gui::types::message::Message;
 use crate::gui::types::update_status::UpdateStatus;
@@ -23,7 +22,7 @@ use iced::{Alignment, Length, Padding};
 pub fn footer<'a>(
     thumbnail: bool,
     language: Language,
-    color_gradient: GradientType,
+    color_gradient: bool,
     update_status: &UpdateStatus,
     dots_pulse: &(String, u8),
     expanded_view: bool,
@@ -86,7 +85,7 @@ pub fn footer<'a>(
         Container::new(footer_row)
             .height(45)
             .align_y(Alignment::Center)
-            .class(ContainerType::Gradient(color_gradient)),
+            .class(ContainerType::Footer(color_gradient)),
     )
 }
 

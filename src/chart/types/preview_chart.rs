@@ -80,7 +80,7 @@ impl PreviewChart {
     }
 
     fn area_series<DB: DrawingBackend>(&self) -> AreaSeries<DB, f32, f32> {
-        let color = to_rgb_color(self.style.get_palette().secondary);
+        let color = to_rgb_color(self.style.get_palette().accent);
         let alpha = self.style.get_extension().alpha_chart_badge;
         let spline = &self.packets.spline;
 

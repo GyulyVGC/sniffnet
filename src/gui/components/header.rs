@@ -12,7 +12,6 @@ use crate::gui::sniffer::Sniffer;
 use crate::gui::styles::button::ButtonType;
 use crate::gui::styles::container::ContainerType;
 use crate::gui::styles::style_constants::{FONT_SIZE_FOOTER, TOOLTIP_DELAY};
-use crate::gui::styles::types::gradient_type::GradientType;
 use crate::gui::types::message::Message;
 use crate::gui::types::settings::Settings;
 use crate::translations::translations::{quit_analysis_translation, settings_translation};
@@ -90,7 +89,7 @@ pub fn header(sniffer: &Sniffer) -> Container<'_, Message, StyleType> {
     )
     .height(if expanded_view { 45 } else { 70 })
     .align_y(Alignment::Center)
-    .class(ContainerType::Gradient(color_gradient))
+    .class(ContainerType::Header(color_gradient))
 }
 
 fn get_button_reset<'a>(language: Language) -> Tooltip<'a, Message, StyleType> {
@@ -232,7 +231,7 @@ pub fn get_button_freeze<'a>(
 
 fn thumbnail_header<'a>(
     language: Language,
-    color_gradient: GradientType,
+    color_gradient: bool,
     unread_notifications: usize,
     frozen: bool,
 ) -> Container<'a, Message, StyleType> {
@@ -259,5 +258,5 @@ fn thumbnail_header<'a>(
     )
     .height(30)
     .align_y(Alignment::Center)
-    .class(ContainerType::Gradient(color_gradient))
+    .class(ContainerType::Header(color_gradient))
 }

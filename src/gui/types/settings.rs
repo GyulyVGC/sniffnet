@@ -1,6 +1,5 @@
 use serde::{Deserialize, Serialize};
 
-use crate::gui::styles::types::gradient_type::GradientType;
 use crate::gui::types::conf::deserialize_or_default;
 use crate::notifications::types::notifications::Notifications;
 use crate::{Language, StyleType};
@@ -9,7 +8,7 @@ use crate::{Language, StyleType};
 #[serde(default)]
 pub struct Settings {
     #[serde(deserialize_with = "deserialize_or_default")]
-    pub color_gradient: GradientType,
+    pub color_gradient: bool,
     #[serde(deserialize_with = "deserialize_or_default")]
     pub style_path: String,
     #[serde(deserialize_with = "deserialize_or_default")]
@@ -34,7 +33,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Settings {
-            color_gradient: GradientType::default(),
+            color_gradient: false,
             language: Language::default(),
             scale_factor: 1.0,
             expanded_view: false,

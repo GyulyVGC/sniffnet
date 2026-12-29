@@ -9,7 +9,6 @@ use crate::gui::styles::style_constants::{
     FONT_SIZE_FOOTER, FONT_SIZE_SUBTITLE, FONT_SIZE_TITLE, TOOLTIP_DELAY,
 };
 use crate::gui::styles::text::TextType;
-use crate::gui::styles::types::gradient_type::GradientType;
 use crate::gui::types::message::Message;
 use crate::networking::types::data_representation::DataUnit;
 use crate::notifications::types::notifications::{
@@ -394,7 +393,7 @@ fn sound_buttons<'a>(
 }
 
 pub fn settings_header<'a>(
-    color_gradient: GradientType,
+    color_gradient: bool,
     language: Language,
 ) -> Container<'a, Message, StyleType> {
     Container::new(
@@ -416,7 +415,7 @@ pub fn settings_header<'a>(
     .align_y(Alignment::Center)
     .height(40)
     .width(Length::Fill)
-    .class(ContainerType::Gradient(color_gradient))
+    .class(ContainerType::Header(color_gradient))
 }
 
 fn row_data_representation<'a>(

@@ -4,11 +4,10 @@
 
 use iced::border::Radius;
 use iced::widget::container::{Catalog, Style};
-use iced::{Background, Border, Color, Shadow};
+use iced::{Background, Border, Color, Degrees, Gradient, Shadow};
 
 use crate::StyleType;
 use crate::gui::styles::style_constants::{BORDER_ROUNDED_RADIUS, BORDER_WIDTH};
-use crate::gui::styles::types::gradient_type::{GradientType, get_gradient_headers};
 
 #[derive(Default)]
 pub enum ContainerType {
@@ -19,7 +18,8 @@ pub enum ContainerType {
     Badge,
     BadgeInfo,
     Palette,
-    Gradient(GradientType),
+    Header(bool),
+    Footer(bool),
     Modal,
     Highlighted,
     HighlightedOnHeader,
@@ -33,13 +33,15 @@ impl ContainerType {
         let ext = style.get_extension();
         Style {
             text_color: Some(match self {
-                ContainerType::Gradient(_) | ContainerType::Highlighted => colors.text_headers,
+                ContainerType::Highlighted => colors.text_header, // TODO: text on accent
+                ContainerType::Header(_) => colors.text_header,
+                ContainerType::Footer(_) => colors.text_footer,
                 _ => colors.text_body,
             }),
             background: Some(match self {
-                ContainerType::Gradient(GradientType::None) | ContainerType::Highlighted => {
-                    Background::Color(colors.secondary)
-                }
+                ContainerType::Highlighted => Background::Color(colors.accent),
+                ContainerType::Header(false) => Background::Color(colors.header),
+                ContainerType::Footer(false) => Background::Color(colors.footer),
                 ContainerType::Tooltip => Background::Color(ext.buttons_color),
                 ContainerType::BorderedRound => Background::Color(Color {
                     a: ext.alpha_round_containers,
@@ -47,13 +49,16 @@ impl ContainerType {
                 }),
                 ContainerType::Badge | ContainerType::BadgeInfo => Background::Color(Color {
                     a: ext.alpha_chart_badge,
-                    ..colors.secondary
+                    ..colors.accent
                 }),
-                ContainerType::Gradient(gradient_type) => Background::Gradient(
-                    get_gradient_headers(&colors, *gradient_type, ext.is_nightly),
-                ),
+                ContainerType::Header(true) => {
+                    Background::Gradient(get_container_gradient(colors.gradient, colors.header))
+                }
+                ContainerType::Footer(true) => {
+                    Background::Gradient(get_container_gradient(colors.gradient, colors.footer))
+                }
                 ContainerType::Modal | ContainerType::HighlightedOnHeader => {
-                    Background::Color(colors.primary)
+                    Background::Color(colors.background)
                 }
                 ContainerType::Standard | ContainerType::Palette => {
                     Background::Color(Color::TRANSPARENT)
@@ -82,7 +87,8 @@ impl ContainerType {
                 width: match self {
                     ContainerType::Standard
                     | ContainerType::ModalBackground
-                    | ContainerType::Gradient(_)
+                    | ContainerType::Header(_)
+                    | ContainerType::Footer(_)
                     | ContainerType::HighlightedOnHeader
                     | ContainerType::Highlighted => 0.0,
                     ContainerType::Tooltip => BORDER_WIDTH / 2.0,
@@ -90,9 +96,9 @@ impl ContainerType {
                     _ => BORDER_WIDTH,
                 },
                 color: match self {
-                    ContainerType::AdapterAddress => colors.primary,
+                    ContainerType::AdapterAddress => colors.background,
                     ContainerType::Palette => Color::BLACK,
-                    ContainerType::BadgeInfo => colors.secondary,
+                    ContainerType::BadgeInfo => colors.accent,
                     ContainerType::Modal => ext.buttons_color,
                     _ => Color {
                         a: ext.alpha_round_borders,
@@ -116,4 +122,14 @@ impl Catalog for StyleType {
     fn style(&self, class: &Self::Class<'_>) -> Style {
         class.appearance(self)
     }
+}
+
+fn get_container_gradient(gradient: Color, background: Color) -> Gradient {
+    Gradient::Linear(
+        iced::gradient::Linear::new(Degrees(90.0))
+            .add_stop(0.0, gradient)
+            .add_stop(0.3, background)
+            .add_stop(0.7, background)
+            .add_stop(1.0, gradient),
+    )
 }

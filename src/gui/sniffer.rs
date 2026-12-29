@@ -21,7 +21,6 @@ use crate::gui::pages::types::settings_page::SettingsPage;
 use crate::gui::pages::waiting_page::waiting_page;
 use crate::gui::pages::welcome_page::welcome_page;
 use crate::gui::styles::types::custom_palette::CustomPalette;
-use crate::gui::styles::types::gradient_type::GradientType;
 use crate::gui::styles::types::palette::Palette;
 use crate::gui::types::conf::Conf;
 use crate::gui::types::favorite::FavoriteKey;
@@ -701,8 +700,8 @@ impl Sniffer {
         self.timing_events.focus_now();
     }
 
-    fn gradients_selection(&mut self, gradient_type: GradientType) {
-        self.conf.settings.color_gradient = gradient_type;
+    fn gradients_selection(&mut self, color_gradient: bool) {
+        self.conf.settings.color_gradient = color_gradient;
     }
 
     fn change_scale_factor(&mut self, scale_factor: f32) {
@@ -1632,7 +1631,6 @@ mod tests {
     use crate::countries::types::country::Country;
     use crate::gui::components::types::my_modal::MyModal;
     use crate::gui::pages::types::settings_page::SettingsPage;
-    use crate::gui::styles::types::gradient_type::GradientType;
     use crate::gui::types::conf::Conf;
     use crate::gui::types::config_updates::ConfigUpdates;
     use crate::gui::types::config_window::ConfigWindow;
@@ -2377,7 +2375,7 @@ mod tests {
         assert_eq!(conf_start, Conf::default(),);
 
         // change some conf by sending messages
-        sniffer.update(Message::GradientsSelection(GradientType::Wild));
+        sniffer.update(Message::GradientsSelection(true));
         sniffer.update(Message::LanguageSelection(Language::ZH));
         sniffer.update(Message::ChangeScaleFactor(0.5));
         sniffer.update(Message::CustomCountryDb("countrymmdb".to_string()));
@@ -2431,7 +2429,7 @@ mod tests {
             conf_end,
             Conf {
                 settings: Settings {
-                    color_gradient: GradientType::Wild,
+                    color_gradient: true,
                     language: Language::ZH,
                     scale_factor: 0.5,
                     mmdb_country: "countrymmdb".to_string(),

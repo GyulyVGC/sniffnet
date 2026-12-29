@@ -5,16 +5,13 @@
 use iced::border::Radius;
 use iced::widget::button;
 use iced::widget::button::{Catalog, Status, Style};
-use iced::{Background, Border, Color, Shadow, Vector};
+use iced::{Background, Border, Color, Degrees, Gradient, Shadow, Vector};
 
 use crate::StyleType;
 use crate::gui::styles::style_constants::{
     BORDER_BUTTON_RADIUS, BORDER_ROUNDED_RADIUS, BORDER_WIDTH,
 };
-use crate::gui::styles::types::gradient_type::{
-    GradientType, get_gradient_buttons, get_gradient_hovered_buttons,
-};
-use crate::gui::styles::types::palette::mix_colors;
+use crate::gui::styles::types::palette::{Palette, mix_colors};
 
 #[derive(Default)]
 pub enum ButtonType {
@@ -28,7 +25,7 @@ pub enum ButtonType {
     NotStarred,
     Neutral,
     Alert,
-    Gradient(GradientType),
+    Gradient(bool),
     SortArrows,
     SortArrowActive,
     Thumbnail,
@@ -41,7 +38,7 @@ impl ButtonType {
         button::Style {
             background: Some(match self {
                 ButtonType::TabActive | ButtonType::BorderedRoundSelected => {
-                    Background::Color(mix_colors(colors.primary, ext.buttons_color))
+                    Background::Color(mix_colors(colors.background, ext.buttons_color))
                 }
                 ButtonType::BorderedRound => Background::Color(Color {
                     a: ext.alpha_round_containers,
@@ -53,13 +50,10 @@ impl ButtonType {
                 | ButtonType::NotStarred
                 | ButtonType::SortArrows
                 | ButtonType::SortArrowActive => Background::Color(Color::TRANSPARENT),
-                ButtonType::Gradient(GradientType::None) => Background::Color(colors.secondary),
-                ButtonType::Gradient(gradient_type) => Background::Gradient(get_gradient_buttons(
-                    &colors,
-                    *gradient_type,
-                    ext.is_nightly,
-                    1.0,
-                )),
+                ButtonType::Gradient(false) => Background::Color(colors.accent),
+                ButtonType::Gradient(true) => {
+                    Background::Gradient(get_button_gradient(&colors, 1.0))
+                }
                 _ => Background::Color(ext.buttons_color),
             }),
             border: Border {
@@ -85,23 +79,23 @@ impl ButtonType {
                     _ => BORDER_WIDTH,
                 },
                 color: match self {
-                    ButtonType::Alert => ext.red_alert_color,
+                    ButtonType::Alert => colors.danger,
                     ButtonType::BorderedRound => Color {
                         a: ext.alpha_round_borders,
                         ..ext.buttons_color
                     },
-                    _ => colors.secondary,
+                    _ => colors.accent,
                 },
             },
             text_color: match self {
-                ButtonType::Starred => colors.starred,
+                ButtonType::Starred => colors.accent,
                 ButtonType::SortArrows => Color {
                     a: ext.alpha_chart_badge,
                     ..colors.text_body
                 },
-                ButtonType::SortArrowActive => colors.secondary,
-                ButtonType::Gradient(_) => colors.text_headers,
-                ButtonType::Thumbnail => mix_colors(colors.text_headers, colors.secondary),
+                ButtonType::SortArrowActive => colors.accent,
+                ButtonType::Gradient(_) => colors.text_header, // TODO: text on accent
+                ButtonType::Thumbnail => mix_colors(colors.text_header, colors.header),
                 _ => colors.text_body,
             },
             shadow: match self {
@@ -145,14 +139,14 @@ impl ButtonType {
                     a: ext.alpha_round_borders,
                     ..ext.buttons_color
                 }),
-                ButtonType::Gradient(GradientType::None) => {
-                    Background::Color(mix_colors(colors.primary, colors.secondary))
+                ButtonType::Gradient(false) => {
+                    Background::Color(mix_colors(colors.background, colors.accent))
                 }
-                ButtonType::Gradient(gradient_type) => Background::Gradient(
-                    get_gradient_hovered_buttons(&colors, *gradient_type, ext.is_nightly),
-                ),
+                ButtonType::Gradient(true) => {
+                    Background::Gradient(get_button_hovered_gradient(&colors))
+                }
                 ButtonType::BorderedRoundSelected => Background::Color(ext.buttons_color),
-                _ => Background::Color(mix_colors(colors.primary, ext.buttons_color)),
+                _ => Background::Color(mix_colors(colors.background, ext.buttons_color)),
             }),
             border: Border {
                 radius: match self {
@@ -176,19 +170,19 @@ impl ButtonType {
                     _ => BORDER_WIDTH,
                 },
                 color: match self {
-                    ButtonType::Alert => ext.red_alert_color,
+                    ButtonType::Alert => colors.danger,
                     ButtonType::BorderedRound => Color {
                         a: ext.alpha_round_borders,
                         ..ext.buttons_color
                     },
                     ButtonType::Neutral => ext.buttons_color,
-                    _ => colors.secondary,
+                    _ => colors.accent,
                 },
             },
             text_color: match self {
-                ButtonType::Starred => colors.starred,
-                ButtonType::Gradient(_) | ButtonType::Thumbnail => colors.text_headers,
-                ButtonType::SortArrowActive | ButtonType::SortArrows => colors.secondary,
+                ButtonType::Starred => colors.accent,
+                ButtonType::Gradient(_) | ButtonType::Thumbnail => colors.text_header, // TODO: text on accent (gradient)
+                ButtonType::SortArrowActive | ButtonType::SortArrows => colors.accent,
                 _ => colors.text_body,
             },
             snap: true,
@@ -201,17 +195,12 @@ impl ButtonType {
         match self {
             ButtonType::Gradient(_) => Style {
                 background: Some(match self {
-                    ButtonType::Gradient(GradientType::None) => Background::Color(Color {
+                    ButtonType::Gradient(false) => Background::Color(Color {
                         a: ext.alpha_chart_badge,
-                        ..colors.secondary
+                        ..colors.accent
                     }),
-                    ButtonType::Gradient(gradient_type) => {
-                        Background::Gradient(get_gradient_buttons(
-                            &colors,
-                            *gradient_type,
-                            ext.is_nightly,
-                            ext.alpha_chart_badge,
-                        ))
+                    ButtonType::Gradient(true) => {
+                        Background::Gradient(get_button_gradient(&colors, ext.alpha_chart_badge))
                     }
                     _ => Background::Color(ext.buttons_color),
                 }),
@@ -220,12 +209,12 @@ impl ButtonType {
                     width: BORDER_WIDTH,
                     color: Color {
                         a: ext.alpha_chart_badge,
-                        ..colors.secondary
+                        ..colors.accent
                     },
                 },
                 text_color: Color {
                     a: 0.5,
-                    ..colors.text_headers
+                    ..colors.text_header // TODO: text on accent
                 },
                 shadow: Shadow::default(),
                 snap: true,
@@ -240,7 +229,7 @@ impl ButtonType {
                     width: BORDER_WIDTH,
                     color: Color {
                         a: ext.alpha_chart_badge,
-                        ..colors.secondary
+                        ..colors.accent
                     },
                 },
                 text_color: Color {
@@ -269,4 +258,32 @@ impl Catalog for StyleType {
             Status::Disabled => class.disabled(self),
         }
     }
+}
+
+fn get_button_gradient(colors: &Palette, alpha: f32) -> Gradient {
+    Gradient::Linear(
+        iced::gradient::Linear::new(Degrees(135.0))
+            .add_stop(
+                0.0,
+                Color {
+                    a: alpha,
+                    ..colors.gradient
+                },
+            )
+            .add_stop(
+                1.0,
+                Color {
+                    a: alpha,
+                    ..colors.accent
+                },
+            ),
+    )
+}
+
+fn get_button_hovered_gradient(colors: &Palette) -> Gradient {
+    Gradient::Linear(
+        iced::gradient::Linear::new(Degrees(135.0))
+            .add_stop(0.0, colors.accent)
+            .add_stop(1.0, colors.gradient),
+    )
 }

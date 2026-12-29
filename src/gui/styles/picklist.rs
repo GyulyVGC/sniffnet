@@ -24,11 +24,11 @@ impl PicklistType {
         let ext = style.get_extension();
         iced::overlay::menu::Style {
             text_color: colors.text_body,
-            background: Background::Color(mix_colors(ext.buttons_color, colors.primary)),
+            background: Background::Color(mix_colors(ext.buttons_color, colors.background)),
             border: Border {
                 width: BORDER_WIDTH,
                 radius: PICKLIST_BORDER_RADIUS.into(),
-                color: colors.secondary,
+                color: colors.accent,
             },
             selected_text_color: colors.text_body,
             selected_background: Background::Color(ext.buttons_color),
@@ -46,7 +46,7 @@ impl PicklistType {
             text_color: colors.text_body,
             placeholder_color: colors.text_body,
             handle_color: colors.text_body,
-            background: Background::Color(mix_colors(ext.buttons_color, colors.primary)),
+            background: Background::Color(mix_colors(ext.buttons_color, colors.background)),
             border: Border {
                 radius: PICKLIST_BORDER_RADIUS.into(),
                 width: 0.0,
@@ -67,7 +67,7 @@ impl PicklistType {
             border: Border {
                 radius: PICKLIST_BORDER_RADIUS.into(),
                 width: BORDER_WIDTH,
-                color: colors.secondary,
+                color: colors.accent,
             },
         }
     }

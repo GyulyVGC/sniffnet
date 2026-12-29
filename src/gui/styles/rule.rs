@@ -25,7 +25,7 @@ impl RuleType {
         let ext = style.get_extension();
         Style {
             color: match self {
-                RuleType::Incoming(_) => colors.secondary,
+                RuleType::Incoming(_) => colors.incoming,
                 RuleType::Outgoing(_) => colors.outgoing,
                 RuleType::PaletteColor(color) => *color,
                 RuleType::Dropped => ext.buttons_color,
