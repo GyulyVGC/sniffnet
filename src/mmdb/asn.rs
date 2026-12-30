@@ -141,4 +141,40 @@ mod tests {
             assert_eq!(res.name, "");
         }
     }
+
+    #[test]
+    fn test_get_asn_with_custom_ip2location_lite_reader() {
+        // Runs only when IP2LOCATION_LITE_ASN_MMDB points at an extracted IP2Location ASN LITE MMDB file,
+        // which is not committed because it is large and updated twice a month
+        let Ok(path) = std::env::var("IP2LOCATION_LITE_ASN_MMDB") else {
+            return;
+        };
+        let reader = MmdbReader::from(&path, ASN_MMDB);
+        assert!(matches!(reader, MmdbReader::Custom(_)));
+
+        // known IP
+        let res = get_asn(&IpAddr::from([8, 8, 8, 8]), &reader);
+        assert_eq!(res.code, "15169");
+        assert_eq!(res.name, "Google LLC");
+
+        // another known IP
+        let res = get_asn(&IpAddr::from([1, 1, 1, 1]), &reader);
+        assert_eq!(res.code, "13335");
+        assert_eq!(res.name, "CloudFlare Inc");
+
+        // known IPv6
+        let res = get_asn(&IpAddr::from_str("2001:4860:4860::8888").unwrap(), &reader);
+        assert_eq!(res.code, "15169");
+        assert_eq!(res.name, "Google LLC");
+
+        // unknown IP
+        let res = get_asn(&IpAddr::from([127, 0, 0, 1]), &reader);
+        assert_eq!(res.code, "");
+        assert_eq!(res.name, "");
+
+        // unknown IPv6
+        let res = get_asn(&IpAddr::from_str("::1").unwrap(), &reader);
+        assert_eq!(res.code, "");
+        assert_eq!(res.name, "");
+    }
 }

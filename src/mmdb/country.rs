@@ -129,4 +129,35 @@ mod tests {
             assert_eq!(res, Country::ZZ);
         }
     }
+
+    #[test]
+    fn test_get_country_with_custom_ip2location_lite_reader() {
+        // Runs only when IP2LOCATION_LITE_DB1_MMDB points at an extracted IP2Location LITE DB1 MMDB file,
+        // which is not committed because it is large and updated twice a month
+        let Ok(path) = std::env::var("IP2LOCATION_LITE_DB1_MMDB") else {
+            return;
+        };
+        let reader = MmdbReader::from(&path, COUNTRY_MMDB);
+        assert!(matches!(reader, MmdbReader::Custom(_)));
+
+        // known IP
+        let res = get_country(&IpAddr::from([8, 8, 8, 8]), &reader);
+        assert_eq!(res, Country::US);
+
+        // another known IP
+        let res = get_country(&IpAddr::from([1, 1, 1, 1]), &reader);
+        assert_eq!(res, Country::AU);
+
+        // known IPv6
+        let res = get_country(&IpAddr::from_str("2001:4860:4860::8888").unwrap(), &reader);
+        assert_eq!(res, Country::US);
+
+        // unknown IP
+        let res = get_country(&IpAddr::from([127, 0, 0, 1]), &reader);
+        assert_eq!(res, Country::ZZ);
+
+        // unknown IPv6
+        let res = get_country(&IpAddr::from_str("::1").unwrap(), &reader);
+        assert_eq!(res, Country::ZZ);
+    }
 }
