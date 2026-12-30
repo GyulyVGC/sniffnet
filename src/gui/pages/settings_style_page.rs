@@ -52,13 +52,14 @@ pub fn settings_style_page(sniffer: &Sniffer) -> Container<'_, Message, StyleTyp
         .push(Space::new().height(15));
 
     let mut styles_col = Column::new().align_x(Alignment::Center).width(Length::Fill);
-    for children in get_extra_palettes(StyleType::all_styles(), style) {
+    for children in get_extra_palettes(StyleType::all_styles(), style, color_gradient) {
         styles_col = styles_col.push(children);
     }
     styles_col = styles_col
-        .push(lazy((language, style_path.clone(), style), move |_| {
-            lazy_custom_style_input(language, style_path, style)
-        }))
+        .push(lazy(
+            (language, style_path.clone(), style, color_gradient),
+            move |_| lazy_custom_style_input(language, style_path, style, color_gradient),
+        ))
         .push(Space::new().height(10));
 
     let styles_scroll = Scrollable::with_direction(
@@ -100,6 +101,7 @@ fn get_palette_container<'a>(
     style: StyleType,
     name: String,
     on_press: StyleType,
+    color_gradient: bool,
 ) -> Button<'a, Message, StyleType> {
     let PaletteExtension { is_nightly, .. } = on_press.get_extension();
 
@@ -117,7 +119,7 @@ fn get_palette_container<'a>(
         .align_x(Alignment::Center)
         .spacing(5)
         .push(caption)
-        .push(get_palette_rule(on_press.get_palette()));
+        .push(get_palette_rule(on_press.get_palette(), color_gradient));
 
     Button::new(content)
         .height(80)
@@ -131,59 +133,49 @@ fn get_palette_container<'a>(
         .on_press(Message::Style(on_press))
 }
 
-fn get_palette_rule<'a>(palette: Palette) -> Container<'a, Message, StyleType> {
+fn get_palette_rule<'a>(
+    palette: Palette,
+    color_gradient: bool,
+) -> Container<'a, Message, StyleType> {
     let height = 25.0;
     let width = 300.0;
 
-    Container::new(
-        Row::new()
-            .push(
-                Row::new()
-                    .width(width * 0.4)
-                    .push(RuleType::PaletteColor(palette.background).horizontal(height)),
-            )
-            .push(
-                Row::new()
-                    .width(width * 0.2)
-                    .push(RuleType::PaletteColor(palette.accent).horizontal(height)),
-            )
-            .push(
-                Row::new()
-                    .width(width * 0.1)
-                    .push(RuleType::PaletteColor(palette.header).horizontal(height)),
-            )
-            .push(
-                Row::new()
-                    .width(width * 0.1)
-                    .push(RuleType::PaletteColor(palette.footer).horizontal(height)),
-            )
-            .push(
-                Row::new()
-                    .width(width * 0.1)
-                    .push(RuleType::PaletteColor(palette.incoming).horizontal(height)),
-            )
-            .push(
-                Row::new()
-                    .width(width * 0.1)
-                    .push(RuleType::PaletteColor(palette.outgoing).horizontal(height)),
-            ),
-    )
-    .align_x(Alignment::Center)
-    .align_y(Alignment::Center)
-    .width(width + 2.0 * BORDER_WIDTH) // TODO: remove borders?
-    .height(height + 1.7 * BORDER_WIDTH)
-    .class(ContainerType::Palette)
+    let mut colors_portions = Vec::from([(palette.background, 0.4)]);
+    if color_gradient {
+        colors_portions.push((palette.accent, 0.1));
+        colors_portions.push((palette.gradient, 0.1));
+    } else {
+        colors_portions.push((palette.accent, 0.2));
+    }
+    colors_portions.push((palette.header, 0.1));
+    colors_portions.push((palette.footer, 0.1));
+    colors_portions.push((palette.incoming, 0.1));
+    colors_portions.push((palette.outgoing, 0.1));
+
+    let mut palette_rule = Row::new();
+    for (color, portion) in colors_portions {
+        palette_rule = palette_rule.push(
+            Row::new()
+                .width(width * portion)
+                .push(RuleType::PaletteColor(color).horizontal(height)),
+        );
+    }
+
+    Container::new(palette_rule)
+        .padding(BORDER_WIDTH)
+        .class(ContainerType::Palette)
 }
 
 // Buttons for each extra style arranged in rows of two
 fn get_extra_palettes<'a>(
     styles: &[StyleType],
     current_style: StyleType,
+    color_gradient: bool,
 ) -> Vec<Element<'a, Message, StyleType>> {
     // Map each extra style into a palette container
     let mut styles = styles.iter().map(|&style| {
         let name = style.to_string();
-        get_palette_container(current_style, name, style)
+        get_palette_container(current_style, name, style, color_gradient)
     });
 
     // The best way to do this would be with itertools, but that would introduce another dependency.
@@ -219,6 +211,7 @@ fn lazy_custom_style_input<'a>(
     language: Language,
     custom_path: &str,
     style: StyleType,
+    color_gradient: bool,
 ) -> Button<'a, Message, StyleType> {
     let is_custom_toml_style_set = matches!(style, StyleType::Custom(_));
 
@@ -254,9 +247,9 @@ fn lazy_custom_style_input<'a>(
         .push(button_row);
 
     if is_custom_toml_style_set {
-        content = content.push(get_palette_rule(style.get_palette()));
+        content = content.push(get_palette_rule(style.get_palette(), color_gradient));
     } else if let Some(palette) = custom_palette {
-        content = content.push(get_palette_rule(palette));
+        content = content.push(get_palette_rule(palette, color_gradient));
     }
 
     Button::new(content)

@@ -86,9 +86,8 @@ impl ButtonType {
                 },
             },
             text_color: match self {
-                ButtonType::Starred => colors.accent,
                 ButtonType::SortArrows => colors.text_body.scale_alpha(ext.alpha_chart_badge),
-                ButtonType::SortArrowActive => colors.accent,
+                ButtonType::SortArrowActive | ButtonType::Starred => colors.accent,
                 ButtonType::Gradient(_) => ext.text_on_accent,
                 ButtonType::Thumbnail => mix_colors(colors.text_header, colors.header),
                 _ => colors.text_body,
@@ -174,10 +173,11 @@ impl ButtonType {
                 },
             },
             text_color: match self {
-                ButtonType::Starred => colors.accent,
                 ButtonType::Gradient(_) => ext.text_on_accent,
                 ButtonType::Thumbnail => colors.text_header,
-                ButtonType::SortArrowActive | ButtonType::SortArrows => colors.accent,
+                ButtonType::SortArrowActive | ButtonType::SortArrows | ButtonType::Starred => {
+                    colors.accent
+                }
                 _ => colors.text_body,
             },
             snap: true,
