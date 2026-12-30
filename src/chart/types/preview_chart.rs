@@ -7,7 +7,7 @@ use plotters_iced2::{Chart, ChartBuilder, ChartWidget, DrawingBackend};
 
 use crate::chart::types::chart_series::{ChartSeries, sample_spline};
 use crate::gui::styles::style_constants::CHARTS_LINE_BORDER;
-use crate::gui::styles::types::palette::to_rgb_color;
+use crate::gui::styles::types::palette::to_rgba_color;
 use crate::gui::types::message::Message;
 use crate::utils::error_logger::{ErrorLogger, Location};
 use crate::{StyleType, location};
@@ -80,7 +80,7 @@ impl PreviewChart {
     }
 
     fn area_series<DB: DrawingBackend>(&self) -> AreaSeries<DB, f32, f32> {
-        let color = to_rgb_color(self.style.get_palette().accent);
+        let color = to_rgba_color(self.style.get_palette().accent);
         let alpha = self.style.get_extension().alpha_chart_badge;
         let spline = &self.packets.spline;
 
@@ -117,7 +117,7 @@ impl Chart<Message> for PreviewChart {
             return;
         };
 
-        let buttons_color = to_rgb_color(self.style.get_extension().buttons_color);
+        let buttons_color = to_rgba_color(self.style.get_extension().buttons_color);
 
         // chart mesh
         let _ = chart

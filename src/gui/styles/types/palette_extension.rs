@@ -24,6 +24,11 @@ pub struct PaletteExtension {
         serialize_with = "serialize_color"
     )]
     pub buttons_color: Color,
+    #[serde(
+        deserialize_with = "deserialize_color",
+        serialize_with = "serialize_color"
+    )]
+    pub text_on_accent: Color,
 }
 
 impl Default for PaletteExtension {
@@ -40,6 +45,7 @@ impl Hash for PaletteExtension {
             alpha_round_borders,
             alpha_round_containers,
             buttons_color,
+            text_on_accent,
         } = self;
 
         is_nightly.hash(state);
@@ -47,6 +53,7 @@ impl Hash for PaletteExtension {
         (997 * (alpha_chart_badge + alpha_round_borders + alpha_round_containers) as i32)
             .hash(state);
         color_hash(*buttons_color, state);
+        color_hash(*text_on_accent, state);
     }
 }
 
@@ -65,6 +72,7 @@ mod tests {
             alpha_chart_badge: 0.5,
             alpha_round_borders: 0.25,
             alpha_round_containers: 0.1778,
+            text_on_accent: Color::WHITE,
             buttons_color: Color {
                 r: 0.6,
                 g: 0.4,
@@ -89,8 +97,8 @@ mod tests {
                 Token::F32(0.1778),
                 Token::Str("buttons_color"),
                 Token::Str("#996633"),
-                Token::Str("red_alert_color"),
-                Token::Str("#b30000"),
+                Token::Str("text_on_accent"),
+                Token::Str("#ffffff"),
                 Token::StructEnd,
             ],
         );

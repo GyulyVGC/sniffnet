@@ -139,12 +139,12 @@ fn get_palette_rule<'a>(palette: Palette) -> Container<'a, Message, StyleType> {
         Row::new()
             .push(
                 Row::new()
-                    .width(width * 0.5)
+                    .width(width * 0.4)
                     .push(RuleType::PaletteColor(palette.background).horizontal(height)),
             )
             .push(
                 Row::new()
-                    .width(width * 0.1)
+                    .width(width * 0.2)
                     .push(RuleType::PaletteColor(palette.accent).horizontal(height)),
             )
             .push(

@@ -29,10 +29,7 @@ impl RuleType {
                 RuleType::Outgoing(_) => colors.outgoing,
                 RuleType::PaletteColor(color) => *color,
                 RuleType::Dropped => ext.buttons_color,
-                RuleType::Standard => Color {
-                    a: ext.alpha_round_borders,
-                    ..ext.buttons_color
-                },
+                RuleType::Standard => ext.buttons_color.scale_alpha(ext.alpha_round_borders),
             },
             radius: match self {
                 RuleType::Incoming(all_round) if !all_round => Radius::new(100.0).right(0.0),

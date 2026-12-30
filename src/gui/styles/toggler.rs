@@ -20,10 +20,7 @@ impl TogglerType {
         let colors = style.get_palette();
         let ext = style.get_extension();
         let bg_color = if is_active {
-            Color {
-                a: ext.alpha_chart_badge,
-                ..colors.accent
-            }
+            colors.accent.scale_alpha(ext.alpha_chart_badge)
         } else {
             ext.buttons_color
         };
@@ -49,10 +46,7 @@ impl TogglerType {
         let colors = style.get_palette();
         let ext = style.get_extension();
         let bg_color = if is_active {
-            Color {
-                a: ext.alpha_chart_badge,
-                ..colors.accent
-            }
+            colors.accent.scale_alpha(ext.alpha_chart_badge)
         } else {
             ext.buttons_color
         };

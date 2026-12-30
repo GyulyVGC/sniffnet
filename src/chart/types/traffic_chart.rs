@@ -13,7 +13,7 @@ use splines::Spline;
 use crate::chart::types::chart_series::{ChartSeries, sample_spline};
 use crate::gui::sniffer::FONT_FAMILY_NAME;
 use crate::gui::styles::style_constants::CHARTS_LINE_BORDER;
-use crate::gui::styles::types::palette::to_rgb_color;
+use crate::gui::styles::types::palette::to_rgba_color;
 use crate::gui::types::message::Message;
 use crate::networking::types::data_representation::{DataRepr, DataUnit};
 use crate::networking::types::info_traffic::InfoTraffic;
@@ -256,7 +256,7 @@ impl TrafficChart {
         (FONT_FAMILY_NAME, size)
             .into_font()
             .style(FontStyle::Normal)
-            .color(&to_rgb_color(self.style.get_palette().text_body))
+            .color(&to_rgba_color(self.style.get_palette().text_body))
     }
 
     fn spline_to_plot(&self, direction: TrafficDirection) -> &Spline<f32, f32> {
@@ -279,10 +279,10 @@ impl TrafficChart {
         }
     }
 
-    fn series_color(&self, direction: TrafficDirection) -> RGBColor {
+    fn series_color(&self, direction: TrafficDirection) -> RGBAColor {
         match direction {
-            TrafficDirection::Incoming => to_rgb_color(self.style.get_palette().incoming),
-            TrafficDirection::Outgoing => to_rgb_color(self.style.get_palette().outgoing),
+            TrafficDirection::Incoming => to_rgba_color(self.style.get_palette().incoming),
+            TrafficDirection::Outgoing => to_rgba_color(self.style.get_palette().outgoing),
         }
     }
 
@@ -405,7 +405,7 @@ impl Chart<Message> for TrafficChart {
 
         let ext = self.style.get_extension();
         let alpha = ext.alpha_chart_badge;
-        let buttons_color = to_rgb_color(ext.buttons_color);
+        let buttons_color = to_rgba_color(ext.buttons_color);
 
         // chart mesh
         let _ = chart

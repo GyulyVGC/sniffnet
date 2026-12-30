@@ -3,7 +3,7 @@
 #![allow(clippy::module_name_repetitions)]
 
 use iced::widget::checkbox::{Catalog, Status, Style};
-use iced::{Background, Border, Color};
+use iced::{Background, Border};
 
 use crate::StyleType;
 use crate::gui::styles::style_constants::BORDER_WIDTH;
@@ -54,26 +54,14 @@ impl CheckboxType {
         let colors = style.get_palette();
         let ext = style.get_extension();
         Style {
-            background: Background::Color(Color {
-                a: ext.alpha_chart_badge,
-                ..ext.buttons_color
-            }),
-            icon_color: Color {
-                a: ext.alpha_chart_badge,
-                ..colors.text_body
-            },
+            background: Background::Color(ext.buttons_color.scale_alpha(ext.alpha_chart_badge)),
+            icon_color: colors.text_body.scale_alpha(ext.alpha_chart_badge),
             border: Border {
                 radius: CHECKBOX_BORDER_RADIUS.into(),
                 width: if is_checked { BORDER_WIDTH } else { 0.0 },
-                color: Color {
-                    a: ext.alpha_chart_badge,
-                    ..colors.accent
-                },
+                color: colors.accent.scale_alpha(ext.alpha_chart_badge),
             },
-            text_color: Some(Color {
-                a: ext.alpha_chart_badge,
-                ..colors.text_body
-            }),
+            text_color: Some(colors.text_body.scale_alpha(ext.alpha_chart_badge)),
         }
     }
 }

@@ -25,10 +25,9 @@ impl ScrollbarType {
         let rail = Rail {
             background: Some(Background::Color(Color::TRANSPARENT)),
             scroller: Scroller {
-                background: Background::Color(Color {
-                    a: ext.alpha_round_borders,
-                    ..ext.buttons_color
-                }),
+                background: Background::Color(
+                    ext.buttons_color.scale_alpha(ext.alpha_round_borders),
+                ),
                 border: Border {
                     radius: BORDER_ROUNDED_RADIUS.into(),
                     width: 0.0,
@@ -63,10 +62,9 @@ impl ScrollbarType {
 
         let [horizontal_rail, vertical_rail] =
             [is_mouse_over_x, is_mouse_over_y].map(|is_over| Rail {
-                background: Some(Background::Color(Color {
-                    a: ext.alpha_round_borders,
-                    ..ext.buttons_color
-                })),
+                background: Some(Background::Color(
+                    ext.buttons_color.scale_alpha(ext.alpha_round_borders),
+                )),
                 scroller: Scroller {
                     background: Background::Color(if is_over {
                         colors.accent

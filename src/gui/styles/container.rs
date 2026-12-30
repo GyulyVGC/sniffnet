@@ -33,7 +33,7 @@ impl ContainerType {
         let ext = style.get_extension();
         Style {
             text_color: Some(match self {
-                ContainerType::Highlighted => colors.text_header, // TODO: text on accent
+                ContainerType::Highlighted => ext.text_on_accent,
                 ContainerType::Header(_) => colors.text_header,
                 ContainerType::Footer(_) => colors.text_footer,
                 _ => colors.text_body,
@@ -43,14 +43,12 @@ impl ContainerType {
                 ContainerType::Header(false) => Background::Color(colors.header),
                 ContainerType::Footer(false) => Background::Color(colors.footer),
                 ContainerType::Tooltip => Background::Color(ext.buttons_color),
-                ContainerType::BorderedRound => Background::Color(Color {
-                    a: ext.alpha_round_containers,
-                    ..ext.buttons_color
-                }),
-                ContainerType::Badge | ContainerType::BadgeInfo => Background::Color(Color {
-                    a: ext.alpha_chart_badge,
-                    ..colors.accent
-                }),
+                ContainerType::BorderedRound => {
+                    Background::Color(ext.buttons_color.scale_alpha(ext.alpha_round_containers))
+                }
+                ContainerType::Badge | ContainerType::BadgeInfo => {
+                    Background::Color(colors.accent.scale_alpha(ext.alpha_chart_badge))
+                }
                 ContainerType::Header(true) => {
                     Background::Gradient(get_container_gradient(colors.gradient, colors.header))
                 }
@@ -67,10 +65,13 @@ impl ContainerType {
                     a: 0.75,
                     ..Color::BLACK
                 }),
-                ContainerType::AdapterAddress => Background::Color(Color {
-                    a: if ext.is_nightly { 0.4 } else { 0.7 },
-                    ..ext.buttons_color
-                }),
+                ContainerType::AdapterAddress => {
+                    Background::Color(ext.buttons_color.scale_alpha(if ext.is_nightly {
+                        0.4
+                    } else {
+                        0.7
+                    }))
+                }
             }),
             border: Border {
                 radius: match self {
@@ -100,10 +101,7 @@ impl ContainerType {
                     ContainerType::Palette => Color::BLACK,
                     ContainerType::BadgeInfo => colors.accent,
                     ContainerType::Modal => ext.buttons_color,
-                    _ => Color {
-                        a: ext.alpha_round_borders,
-                        ..ext.buttons_color
-                    },
+                    _ => ext.buttons_color.scale_alpha(ext.alpha_round_borders),
                 },
             },
             shadow: Shadow::default(),

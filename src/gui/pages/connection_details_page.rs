@@ -304,7 +304,7 @@ fn latency_row<'a>(
 
 fn get_error_tooltip<'a>(error: &str) -> Tooltip<'a, Message, StyleType> {
     Tooltip::new(
-        Icon::Error.to_text(),
+        Icon::Error.to_text().class(TextType::Danger),
         Text::new(error.to_string()).size(FONT_SIZE_FOOTER),
         Position::FollowCursor,
     )

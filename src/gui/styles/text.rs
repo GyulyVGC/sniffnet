@@ -17,7 +17,6 @@ pub enum TextType {
     Title,
     Subtitle,
     Danger,
-    Sponsor,
     Welcome(f32),
     Dimmed,
     DimmedIncoming,
@@ -58,7 +57,7 @@ pub fn highlight(style: &StyleType, element: TextType) -> Color {
                 r: c * (1.0 - p1) + accent.r * p1,
                 g: c * (1.0 - p1) + accent.g * p1,
                 b: c * (1.0 - p1) + accent.b * p1,
-                a: 1.0,
+                a: accent.a,
             }
         }
         TextType::Subtitle => {
@@ -67,31 +66,22 @@ pub fn highlight(style: &StyleType, element: TextType) -> Color {
                 r: c * (1.0 - p1) + accent.r * p1,
                 g: c * (1.0 - p1) + accent.g * p1,
                 b: c * (1.0 - p1) + accent.b * p1,
-                a: 1.0,
+                a: accent.a,
             }
         }
         TextType::Welcome(mut n) => {
             if !(0.0..=1.0).contains(&n) {
                 n = 1.0;
             }
-            Color { a: n, ..accent }
+            accent.scale_alpha(n)
         }
         TextType::Incoming => colors.incoming,
         TextType::Outgoing => colors.outgoing,
-        TextType::Danger | TextType::Sponsor => colors.danger,
+        TextType::Danger => colors.danger,
         TextType::Standard => colors.text_body,
-        TextType::Dimmed => Color {
-            a: ext.alpha_chart_badge,
-            ..colors.text_body
-        },
-        TextType::DimmedIncoming => Color {
-            a: ext.alpha_chart_badge,
-            ..colors.incoming
-        },
-        TextType::DimmedOutgoing => Color {
-            a: ext.alpha_chart_badge,
-            ..colors.outgoing
-        },
+        TextType::Dimmed => colors.text_body.scale_alpha(ext.alpha_chart_badge),
+        TextType::DimmedIncoming => colors.incoming.scale_alpha(ext.alpha_chart_badge),
+        TextType::DimmedOutgoing => colors.outgoing.scale_alpha(ext.alpha_chart_badge),
     }
 }
 

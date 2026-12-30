@@ -26,10 +26,7 @@ impl TextInputType {
             background: Background::Color(match self {
                 TextInputType::Badge => Color::TRANSPARENT,
                 // TextInputType::Error |
-                TextInputType::Standard => Color {
-                    a: ext.alpha_round_borders,
-                    ..ext.buttons_color
-                },
+                TextInputType::Standard => ext.buttons_color.scale_alpha(ext.alpha_round_borders),
             }),
             border: Border {
                 radius: TEXT_INPUT_BORDER_RADIUS.into(),
@@ -40,10 +37,7 @@ impl TextInputType {
                     // TextInputType::Error => ext.red_alert_color,
                 },
             },
-            icon: Color {
-                a: ext.alpha_chart_badge,
-                ..colors.text_body
-            },
+            icon: colors.text_body.scale_alpha(ext.alpha_chart_badge),
             placeholder: self.placeholder_color(style),
             value: self.value_color(style),
             selection: self.selection_color(style),
@@ -63,10 +57,7 @@ impl TextInputType {
                                       //     _ => colors.secondary,
                                       // },
             },
-            icon: Color {
-                a: ext.alpha_chart_badge,
-                ..colors.text_body
-            },
+            icon: colors.text_body.scale_alpha(ext.alpha_chart_badge),
             placeholder: self.placeholder_color(style),
             value: self.value_color(style),
             selection: self.selection_color(style),
@@ -77,10 +68,7 @@ impl TextInputType {
     fn placeholder_color(&self, style: &StyleType) -> Color {
         let color = style.get_palette().text_body;
         let ext = style.get_extension();
-        Color {
-            a: ext.alpha_chart_badge,
-            ..color
-        }
+        color.scale_alpha(ext.alpha_chart_badge)
     }
 
     #[allow(clippy::unused_self)]
@@ -92,16 +80,13 @@ impl TextInputType {
     fn disabled_color(&self, style: &StyleType) -> Color {
         let color = style.get_palette().text_body;
         let ext = style.get_extension();
-        Color {
-            a: ext.alpha_chart_badge,
-            ..color
-        }
+        color.scale_alpha(ext.alpha_chart_badge)
     }
 
     #[allow(clippy::unused_self)]
     fn selection_color(&self, style: &StyleType) -> Color {
         let color = style.get_palette().text_body;
-        Color { a: 0.2, ..color }
+        color.scale_alpha(0.2)
     }
 
     fn hovered(&self, style: &StyleType) -> Style {
@@ -121,10 +106,7 @@ impl TextInputType {
                                       //     _ => colors.secondary,
                                       // },
             },
-            icon: Color {
-                a: ext.alpha_chart_badge,
-                ..colors.text_body
-            },
+            icon: colors.text_body.scale_alpha(ext.alpha_chart_badge),
             placeholder: self.placeholder_color(style),
             value: self.value_color(style),
             selection: self.selection_color(style),
@@ -138,30 +120,24 @@ impl TextInputType {
             background: Background::Color(match self {
                 TextInputType::Badge => Color::TRANSPARENT,
                 // TextInputType::Error |
-                TextInputType::Standard => Color {
-                    a: ext.alpha_round_containers,
-                    ..ext.buttons_color
-                },
+                TextInputType::Standard => {
+                    ext.buttons_color.scale_alpha(ext.alpha_round_containers)
+                }
             }),
             border: Border {
                 radius: TEXT_INPUT_BORDER_RADIUS.into(),
                 width: BORDER_WIDTH,
                 color: match self {
                     TextInputType::Badge => Color::TRANSPARENT,
-                    TextInputType::Standard => Color {
-                        a: ext.alpha_round_borders,
-                        ..ext.buttons_color
-                    },
-                    // TextInputType::Error => Color {
-                    //     a: ext.alpha_round_borders,
-                    //     ..ext.red_alert_color
-                    // },
+                    TextInputType::Standard => {
+                        ext.buttons_color.scale_alpha(ext.alpha_round_borders)
+                    } // TextInputType::Error => Color {
+                      //     a: ext.alpha_round_borders,
+                      //     ..ext.red_alert_color
+                      // },
                 },
             },
-            icon: Color {
-                a: ext.alpha_chart_badge,
-                ..colors.text_body
-            },
+            icon: colors.text_body.scale_alpha(ext.alpha_chart_badge),
             placeholder: self.disabled_color(style),
             value: self.disabled_color(style),
             selection: self.disabled_color(style),

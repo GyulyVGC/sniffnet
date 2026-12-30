@@ -5,7 +5,6 @@ use crate::gui::components::types::my_modal::MyModal;
 use crate::gui::styles::button::ButtonType;
 use crate::gui::styles::container::ContainerType;
 use crate::gui::styles::style_constants::{FONT_SIZE_FOOTER, FONT_SIZE_TITLE, TOOLTIP_DELAY};
-use crate::gui::styles::text::TextType;
 use crate::gui::styles::types::style_type::StyleType;
 use crate::gui::types::message::Message;
 use crate::gui::types::update_status::UpdateStatus;
@@ -171,7 +170,6 @@ fn get_button_sponsor<'a>() -> Tooltip<'a, Message, StyleType> {
     let content = button(
         Text::new('❤'.to_string())
             .size(23)
-            .class(TextType::Sponsor)
             .align_x(Alignment::Center)
             .align_y(Alignment::Center)
             .line_height(LineHeight::Relative(1.0)),

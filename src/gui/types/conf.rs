@@ -139,6 +139,10 @@ impl Conf {
 
     #[cfg(not(test))]
     fn sanitize(&mut self) {
+        // TODO: Support legacy theme settings during deserialization. Map old palette keys,
+        // apply the same defaults as theme files, regenerate PaletteExtension from Palette,
+        // and migrate the old gradient modes (None, Mild, Wild) to the boolean setting.
+
         // check scale factor validity
         if !(0.3..=3.0).contains(&self.settings.scale_factor) {
             self.settings.scale_factor = 1.0;

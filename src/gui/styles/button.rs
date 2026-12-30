@@ -40,10 +40,9 @@ impl ButtonType {
                 ButtonType::TabActive | ButtonType::BorderedRoundSelected => {
                     Background::Color(mix_colors(colors.background, ext.buttons_color))
                 }
-                ButtonType::BorderedRound => Background::Color(Color {
-                    a: ext.alpha_round_containers,
-                    ..ext.buttons_color
-                }),
+                ButtonType::BorderedRound => {
+                    Background::Color(ext.buttons_color.scale_alpha(ext.alpha_round_containers))
+                }
                 ButtonType::Neutral
                 | ButtonType::Thumbnail
                 | ButtonType::Starred
@@ -80,21 +79,17 @@ impl ButtonType {
                 },
                 color: match self {
                     ButtonType::Alert => colors.danger,
-                    ButtonType::BorderedRound => Color {
-                        a: ext.alpha_round_borders,
-                        ..ext.buttons_color
-                    },
+                    ButtonType::BorderedRound => {
+                        ext.buttons_color.scale_alpha(ext.alpha_round_borders)
+                    }
                     _ => colors.accent,
                 },
             },
             text_color: match self {
                 ButtonType::Starred => colors.accent,
-                ButtonType::SortArrows => Color {
-                    a: ext.alpha_chart_badge,
-                    ..colors.text_body
-                },
+                ButtonType::SortArrows => colors.text_body.scale_alpha(ext.alpha_chart_badge),
                 ButtonType::SortArrowActive => colors.accent,
-                ButtonType::Gradient(_) => colors.text_header, // TODO: text on accent
+                ButtonType::Gradient(_) => ext.text_on_accent,
                 ButtonType::Thumbnail => mix_colors(colors.text_header, colors.header),
                 _ => colors.text_body,
             },
@@ -135,11 +130,11 @@ impl ButtonType {
                 ButtonType::SortArrows | ButtonType::SortArrowActive | ButtonType::Thumbnail => {
                     Background::Color(Color::TRANSPARENT)
                 }
-                ButtonType::Neutral => Background::Color(Color {
-                    a: ext.alpha_round_borders,
-                    ..ext.buttons_color
-                }),
+                ButtonType::Neutral => {
+                    Background::Color(ext.buttons_color.scale_alpha(ext.alpha_round_borders))
+                }
                 ButtonType::Gradient(false) => {
+                    // TODO: Lighten or darken the accent on hover to improve contrast with text_on_accent.
                     Background::Color(mix_colors(colors.background, colors.accent))
                 }
                 ButtonType::Gradient(true) => {
@@ -171,17 +166,17 @@ impl ButtonType {
                 },
                 color: match self {
                     ButtonType::Alert => colors.danger,
-                    ButtonType::BorderedRound => Color {
-                        a: ext.alpha_round_borders,
-                        ..ext.buttons_color
-                    },
+                    ButtonType::BorderedRound => {
+                        ext.buttons_color.scale_alpha(ext.alpha_round_borders)
+                    }
                     ButtonType::Neutral => ext.buttons_color,
                     _ => colors.accent,
                 },
             },
             text_color: match self {
                 ButtonType::Starred => colors.accent,
-                ButtonType::Gradient(_) | ButtonType::Thumbnail => colors.text_header, // TODO: text on accent (gradient)
+                ButtonType::Gradient(_) => ext.text_on_accent,
+                ButtonType::Thumbnail => colors.text_header,
                 ButtonType::SortArrowActive | ButtonType::SortArrows => colors.accent,
                 _ => colors.text_body,
             },
@@ -195,10 +190,9 @@ impl ButtonType {
         match self {
             ButtonType::Gradient(_) => Style {
                 background: Some(match self {
-                    ButtonType::Gradient(false) => Background::Color(Color {
-                        a: ext.alpha_chart_badge,
-                        ..colors.accent
-                    }),
+                    ButtonType::Gradient(false) => {
+                        Background::Color(colors.accent.scale_alpha(ext.alpha_chart_badge))
+                    }
                     ButtonType::Gradient(true) => {
                         Background::Gradient(get_button_gradient(&colors, ext.alpha_chart_badge))
                     }
@@ -207,35 +201,22 @@ impl ButtonType {
                 border: Border {
                     radius: BORDER_ROUNDED_RADIUS.into(),
                     width: BORDER_WIDTH,
-                    color: Color {
-                        a: ext.alpha_chart_badge,
-                        ..colors.accent
-                    },
+                    color: colors.accent.scale_alpha(ext.alpha_chart_badge),
                 },
-                text_color: Color {
-                    a: 0.5,
-                    ..colors.text_header // TODO: text on accent
-                },
+                text_color: ext.text_on_accent.scale_alpha(0.5),
                 shadow: Shadow::default(),
                 snap: true,
             },
             ButtonType::Standard => Style {
-                background: Some(Background::Color(Color {
-                    a: ext.alpha_chart_badge,
-                    ..ext.buttons_color
-                })),
+                background: Some(Background::Color(
+                    ext.buttons_color.scale_alpha(ext.alpha_chart_badge),
+                )),
                 border: Border {
                     radius: BORDER_BUTTON_RADIUS.into(),
                     width: BORDER_WIDTH,
-                    color: Color {
-                        a: ext.alpha_chart_badge,
-                        ..colors.accent
-                    },
+                    color: colors.accent.scale_alpha(ext.alpha_chart_badge),
                 },
-                text_color: Color {
-                    a: ext.alpha_chart_badge,
-                    ..colors.text_body
-                },
+                text_color: colors.text_body.scale_alpha(ext.alpha_chart_badge),
                 shadow: Shadow::default(),
                 snap: true,
             },
@@ -263,20 +244,8 @@ impl Catalog for StyleType {
 fn get_button_gradient(colors: &Palette, alpha: f32) -> Gradient {
     Gradient::Linear(
         iced::gradient::Linear::new(Degrees(135.0))
-            .add_stop(
-                0.0,
-                Color {
-                    a: alpha,
-                    ..colors.gradient
-                },
-            )
-            .add_stop(
-                1.0,
-                Color {
-                    a: alpha,
-                    ..colors.accent
-                },
-            ),
+            .add_stop(0.0, colors.gradient.scale_alpha(alpha))
+            .add_stop(1.0, colors.accent.scale_alpha(alpha)),
     )
 }
 

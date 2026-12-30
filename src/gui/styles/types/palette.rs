@@ -2,7 +2,8 @@ use std::hash::{Hash, Hasher};
 use std::path::Path;
 
 use iced::Color;
-use plotters::style::RGBColor;
+use iced::theme::palette::is_dark;
+use plotters::style::RGBAColor;
 use serde::{Deserialize, Serialize};
 
 use super::color_remote::{deserialize_color, deserialize_color_inner, serialize_color};
@@ -84,9 +85,22 @@ pub struct Palette {
 }
 
 impl Palette {
-    fn generate_buttons_color(self) -> Color {
+    pub(crate) fn generate_text_on_accent(self) -> Color {
+        // Strict comparison keeps ties in header, body, footer order.
+        let mut best = self.text_header;
+        let mut contrast = self.accent.relative_contrast(best);
+        for candidate in [self.text_body, self.text_footer] {
+            let ratio = self.accent.relative_contrast(candidate);
+            if ratio > contrast {
+                best = candidate;
+                contrast = ratio;
+            }
+        }
+        best
+    }
+
+    fn generate_buttons_color(self, is_nightly: bool) -> Color {
         let background = self.background;
-        let is_nightly = background.r + background.g + background.b <= 1.5;
         if is_nightly {
             Color {
                 r: f32::min(background.r + 0.15, 1.0),
@@ -105,12 +119,12 @@ impl Palette {
     }
 
     pub fn generate_palette_extension(self) -> PaletteExtension {
-        let background = self.background;
-        let is_nightly = background.r + background.g + background.b <= 1.5;
+        let is_nightly = is_dark(self.background);
         let alpha_chart_badge = if is_nightly { 0.3 } else { 0.5 };
         let alpha_round_borders = if is_nightly { 0.3 } else { 0.6 };
         let alpha_round_containers = if is_nightly { 0.12 } else { 0.24 };
-        let buttons_color = self.generate_buttons_color();
+        let buttons_color = self.generate_buttons_color(is_nightly);
+        let text_on_accent = self.generate_text_on_accent();
 
         PaletteExtension {
             is_nightly,
@@ -118,6 +132,7 @@ impl Palette {
             alpha_round_borders,
             alpha_round_containers,
             buttons_color,
+            text_on_accent,
         }
     }
 
@@ -144,8 +159,6 @@ impl Palette {
         let text_body = extract_color("text_body")?;
         let text_header = extract_color("text_header").or_else(|| extract_color("text_headers"))?;
 
-        let is_nightly = background.r + background.g + background.b <= 1.5;
-
         // optional colors
         let header = extract_color("header").unwrap_or(accent);
         let footer = extract_color("footer").unwrap_or(header);
@@ -153,7 +166,7 @@ impl Palette {
         let text_footer = extract_color("text_footer").unwrap_or(text_header);
         let gradient = extract_color("gradient").unwrap_or(outgoing);
         let danger = extract_color("danger").unwrap_or_else(|| {
-            if is_nightly {
+            if is_dark(background) {
                 RED_ALERT_COLOR_NIGHTLY
             } else {
                 RED_ALERT_COLOR_DAILY
@@ -212,32 +225,18 @@ impl Hash for Palette {
     }
 }
 
-pub fn to_rgb_color(color: Color) -> RGBColor {
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    if color.r <= 1.0
-        && color.r >= 0.0
-        && color.g <= 1.0
-        && color.g >= 0.0
-        && color.b <= 1.0
-        && color.b >= 0.0
-    {
-        RGBColor(
-            (color.r * 255.0) as u8,
-            (color.g * 255.0) as u8,
-            (color.b * 255.0) as u8,
-        )
-    } else {
-        RGBColor(0, 0, 0) // Black
-    }
+pub fn to_rgba_color(color: Color) -> RGBAColor {
+    let [r, g, b, _] = color.into_rgba8();
+    RGBAColor(r, g, b, f64::from(color.a))
 }
 
-/// Returns the average of two colors; color intensity is fixed to 100%
+/// Returns the midpoint of the two colors, including their opacity.
 pub fn mix_colors(color_1: Color, color_2: Color) -> Color {
     Color {
         r: f32::midpoint(color_1.r, color_2.r),
         g: f32::midpoint(color_1.g, color_2.g),
         b: f32::midpoint(color_1.b, color_2.b),
-        a: 1.0,
+        a: f32::midpoint(color_1.a, color_2.a),
     }
 }
 
@@ -246,7 +245,7 @@ mod tests {
     use iced::Color;
     use iced::color;
 
-    use crate::gui::styles::style_constants::{RED_ALERT_COLOR_DAILY, RED_ALERT_COLOR_NIGHTLY};
+    use crate::gui::styles::style_constants::RED_ALERT_COLOR_NIGHTLY;
     use crate::gui::styles::types::palette_extension::PaletteExtension;
 
     use super::Palette;
@@ -262,11 +261,16 @@ mod tests {
     // NOTE: This has to be updated if `resources/themes/catppuccin.toml` changes
     fn catppuccin_style() -> Palette {
         Palette {
-            primary: color!(0x30, 0x34, 0x46),
-            secondary: color!(0xa6, 0xd1, 0x89),
+            background: color!(0x30, 0x34, 0x46),
+            accent: color!(0xa6, 0xd1, 0x89),
             outgoing: color!(0xf4, 0xb8, 0xe4),
-            starred: color!(0xe5, 0xc8, 0x90),
-            text_headers: color!(0x23, 0x26, 0x34),
+            header: color!(0xa6, 0xd1, 0x89),
+            footer: color!(0xa6, 0xd1, 0x89),
+            incoming: color!(0xa6, 0xd1, 0x89),
+            gradient: color!(0xf4, 0xb8, 0xe4),
+            danger: RED_ALERT_COLOR_NIGHTLY,
+            text_header: color!(0x23, 0x26, 0x34),
+            text_footer: color!(0x23, 0x26, 0x34),
             text_body: color!(0xc6, 0xd0, 0xf5),
         }
     }
@@ -279,44 +283,41 @@ mod tests {
     }
 
     #[test]
+    fn text_on_accent_prefers_highest_contrast_then_header_body_footer() {
+        let mut palette = Palette {
+            accent: Color::BLACK,
+            text_header: Color::BLACK,
+            text_body: color!(128, 128, 128),
+            text_footer: Color::WHITE,
+            ..Palette::default()
+        };
+        assert_eq!(palette.generate_text_on_accent(), palette.text_footer);
+
+        // Equal RGB with distinct alpha makes the tie winner observable.
+        palette.text_body = Color::WHITE.scale_alpha(0.75);
+        assert_eq!(palette.generate_text_on_accent(), palette.text_body);
+        palette.text_header = Color::WHITE.scale_alpha(0.5);
+        assert_eq!(palette.generate_text_on_accent(), palette.text_header);
+
+        palette.accent = Color::WHITE;
+        palette.text_body = Color::BLACK;
+        assert_eq!(palette.generate_text_on_accent(), palette.text_body);
+    }
+
+    #[test]
+    fn test_nightly_uses_perceptual_lightness() {
+        let palette = Palette {
+            background: color!(120, 120, 120),
+            ..Palette::default()
+        };
+        assert!(palette.generate_palette_extension().is_nightly);
+    }
+
+    #[test]
     fn test_generate_palette_extension_dark() {
         let palette = Palette {
-            primary: Color {
-                r: 1.0,
-                g: 0.4,
-                b: 0.05,
-                a: 1.0,
-            },
-            secondary: Color {
-                r: 0.7,
-                g: 0.9,
-                b: 0.5,
-                a: 1.0,
-            },
-            outgoing: Color {
-                r: 0.9,
-                g: 0.5,
-                b: 0.7,
-                a: 1.0,
-            },
-            starred: Color {
-                r: 0.5,
-                g: 0.5,
-                b: 0.5,
-                a: 0.5,
-            },
-            text_headers: Color {
-                r: 0.0,
-                g: 0.2,
-                b: 0.2,
-                a: 1.0,
-            },
-            text_body: Color {
-                r: 0.5,
-                g: 0.5,
-                b: 0.51,
-                a: 1.0,
-            },
+            background: color!(0, 0, 255),
+            ..Palette::default()
         };
 
         assert_eq!(
@@ -326,13 +327,8 @@ mod tests {
                 alpha_chart_badge: 0.3,
                 alpha_round_borders: 0.3,
                 alpha_round_containers: 0.12,
-                buttons_color: Color {
-                    r: 1.0,
-                    g: 0.55,
-                    b: 0.2,
-                    a: 1.0
-                },
-                red_alert_color: RED_ALERT_COLOR_NIGHTLY,
+                buttons_color: Color::from_rgb(0.15, 0.15, 1.0),
+                text_on_accent: palette.text_header,
             }
         )
     }
@@ -340,42 +336,8 @@ mod tests {
     #[test]
     fn test_generate_palette_extension_light() {
         let palette = Palette {
-            primary: Color {
-                r: 1.0,
-                g: 0.9,
-                b: 0.05,
-                a: 1.0,
-            },
-            secondary: Color {
-                r: 0.7,
-                g: 0.9,
-                b: 0.5,
-                a: 1.0,
-            },
-            outgoing: Color {
-                r: 0.9,
-                g: 0.5,
-                b: 0.7,
-                a: 1.0,
-            },
-            starred: Color {
-                r: 0.5,
-                g: 0.5,
-                b: 0.5,
-                a: 0.5,
-            },
-            text_headers: Color {
-                r: 0.7,
-                g: 0.2,
-                b: 0.2,
-                a: 1.0,
-            },
-            text_body: Color {
-                r: 1.0,
-                g: 0.9,
-                b: 0.4,
-                a: 1.0,
-            },
+            background: color!(0, 255, 0),
+            ..Palette::default()
         };
 
         assert_eq!(
@@ -385,13 +347,8 @@ mod tests {
                 alpha_chart_badge: 0.5,
                 alpha_round_borders: 0.6,
                 alpha_round_containers: 0.24,
-                buttons_color: Color {
-                    r: 0.85,
-                    g: 0.75,
-                    b: 0.0,
-                    a: 1.0
-                },
-                red_alert_color: RED_ALERT_COLOR_DAILY,
+                buttons_color: Color::from_rgb(0.0, 0.85, 0.0),
+                text_on_accent: palette.text_header,
             }
         )
     }

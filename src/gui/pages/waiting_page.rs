@@ -1,6 +1,7 @@
 use crate::gui::pages::overview_page::col_device;
 use crate::gui::sniffer::Sniffer;
 use crate::gui::styles::container::ContainerType;
+use crate::gui::styles::text::TextType;
 use crate::gui::styles::types::style_type::StyleType;
 use crate::gui::types::message::Message;
 use crate::gui::types::settings::Settings;
@@ -40,7 +41,7 @@ pub fn waiting_page(sniffer: &Sniffer) -> Option<Container<'_, Message, StyleTyp
     let link_type = cs.get_link_type();
     let (icon_text, nothing_to_see_text) = if let Some(CaptureError::Fatal(error)) = capture_error {
         (
-            Icon::Error.to_text().size(60),
+            Icon::Error.to_text().size(60).class(TextType::Danger),
             format!("{}\n\n{error}", error_translation(language)),
         )
     } else if matches!(capture_error, Some(CaptureError::IpfixUndecodable)) {
