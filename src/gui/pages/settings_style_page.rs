@@ -1,8 +1,3 @@
-use iced::widget::scrollable::Direction;
-use iced::widget::{Button, Column, Container, Row, Scrollable, Text, row};
-use iced::widget::{Space, button, lazy};
-use iced::{Alignment, Color, Element, Length, Padding};
-
 use crate::gui::components::button::button_open_file;
 use crate::gui::components::tab::get_settings_tabs;
 use crate::gui::pages::settings_notifications_page::settings_header;
@@ -11,7 +6,9 @@ use crate::gui::styles::button::ButtonType;
 use crate::gui::styles::container::ContainerType;
 use crate::gui::styles::rule::RuleType;
 use crate::gui::styles::scrollbar::ScrollbarType;
-use crate::gui::styles::style_constants::{BORDER_WIDTH, FONT_SIZE_SUBTITLE};
+use crate::gui::styles::style_constants::{
+    BORDER_WIDTH, FONT_SIZE_FOOTER, FONT_SIZE_SUBTITLE, ICONS, TOOLTIP_DELAY,
+};
 use crate::gui::styles::text::TextType;
 use crate::gui::styles::types::palette::Palette;
 use crate::gui::styles::types::palette_extension::PaletteExtension;
@@ -24,6 +21,11 @@ use crate::utils::formatted_strings::get_path_termination_string;
 use crate::utils::types::file_info::FileInfo;
 use crate::utils::types::icon::Icon;
 use crate::{Language, Sniffer, StyleType};
+use iced::widget::scrollable::Direction;
+use iced::widget::tooltip::Position;
+use iced::widget::{Button, Column, Container, Row, Scrollable, Text, Toggler, Tooltip};
+use iced::widget::{Space, lazy};
+use iced::{Alignment, Element, Length, Padding};
 
 pub fn settings_style_page(sniffer: &Sniffer) -> Container<'_, Message, StyleType> {
     let Settings {
@@ -46,7 +48,7 @@ pub fn settings_style_page(sniffer: &Sniffer) -> Container<'_, Message, StyleTyp
                 .size(FONT_SIZE_SUBTITLE),
         )
         .push(Space::new().height(15))
-        .push(gradients_row(color_gradient, language))
+        .push(gradients_tooltip(color_gradient, language))
         .push(Space::new().height(15));
 
     let mut styles_col = Column::new().align_x(Alignment::Center).width(Length::Fill);
@@ -72,45 +74,26 @@ pub fn settings_style_page(sniffer: &Sniffer) -> Container<'_, Message, StyleTyp
         .class(ContainerType::Modal)
 }
 
-fn gradients_row<'a>(
+fn gradients_tooltip<'a>(
     color_gradient: bool,
     language: Language,
-) -> row::Wrapping<'a, Message, StyleType> {
-    // TODO: use a toggler instead of two buttons
-    Row::new()
-        .align_y(Alignment::Center)
-        .spacing(10)
-        .push(Text::new(format!(
-            "{}:",
-            color_gradients_translation(language)
-        )))
-        .push(
-            button(
-                Icon::Forbidden
-                    .to_text()
-                    .align_y(Alignment::Center)
-                    .align_x(Alignment::Center)
-                    .size(12),
-            )
-            .padding(0)
-            .height(20.0)
-            .width(if !color_gradient { 60 } else { 20 })
-            .on_press(Message::GradientsSelection(false)),
+) -> Tooltip<'a, Message, StyleType> {
+    Tooltip::new(
+        Container::new(
+            Toggler::new(color_gradient)
+                .label(Icon::Gradient.codepoint())
+                .font(ICONS)
+                .on_toggle(|_| Message::ToggleGradients)
+                .width(Length::Shrink)
+                .spacing(5)
+                .size(23),
         )
-        .push(
-            button(
-                Icon::Lightning
-                    .to_text()
-                    .align_y(Alignment::Center)
-                    .align_x(Alignment::Center)
-                    .size(13),
-            )
-            .padding(0)
-            .height(20.0)
-            .width(if color_gradient { 60 } else { 20 })
-            .on_press(Message::GradientsSelection(true)),
-        )
-        .wrap()
+        .padding([5, 0]),
+        Text::new(color_gradients_translation(language)).size(FONT_SIZE_FOOTER),
+        Position::FollowCursor,
+    )
+    .class(ContainerType::Tooltip)
+    .delay(TOOLTIP_DELAY)
 }
 
 fn get_palette_container<'a>(
@@ -118,11 +101,7 @@ fn get_palette_container<'a>(
     name: String,
     on_press: StyleType,
 ) -> Button<'a, Message, StyleType> {
-    let PaletteExtension {
-        buttons_color,
-        is_nightly,
-        ..
-    } = on_press.get_extension();
+    let PaletteExtension { is_nightly, .. } = on_press.get_extension();
 
     let caption = Row::new()
         .spacing(7)
@@ -138,7 +117,7 @@ fn get_palette_container<'a>(
         .align_x(Alignment::Center)
         .spacing(5)
         .push(caption)
-        .push(get_palette_rule(on_press.get_palette(), buttons_color));
+        .push(get_palette_rule(on_press.get_palette()));
 
     Button::new(content)
         .height(80)
@@ -152,39 +131,46 @@ fn get_palette_container<'a>(
         .on_press(Message::Style(on_press))
 }
 
-// TODO: improve with more colors?
-fn get_palette_rule<'a>(
-    palette: Palette,
-    buttons_color: Color,
-) -> Container<'a, Message, StyleType> {
+fn get_palette_rule<'a>(palette: Palette) -> Container<'a, Message, StyleType> {
     let height = 25.0;
+    let width = 300.0;
 
     Container::new(
         Row::new()
             .push(
                 Row::new()
-                    .width(120)
+                    .width(width * 0.5)
                     .push(RuleType::PaletteColor(palette.background).horizontal(height)),
             )
             .push(
                 Row::new()
-                    .width(80)
+                    .width(width * 0.1)
                     .push(RuleType::PaletteColor(palette.accent).horizontal(height)),
             )
             .push(
                 Row::new()
-                    .width(60)
-                    .push(RuleType::PaletteColor(palette.outgoing).horizontal(height)),
+                    .width(width * 0.1)
+                    .push(RuleType::PaletteColor(palette.header).horizontal(height)),
             )
             .push(
                 Row::new()
-                    .width(40)
-                    .push(RuleType::PaletteColor(buttons_color).horizontal(height)),
+                    .width(width * 0.1)
+                    .push(RuleType::PaletteColor(palette.footer).horizontal(height)),
+            )
+            .push(
+                Row::new()
+                    .width(width * 0.1)
+                    .push(RuleType::PaletteColor(palette.incoming).horizontal(height)),
+            )
+            .push(
+                Row::new()
+                    .width(width * 0.1)
+                    .push(RuleType::PaletteColor(palette.outgoing).horizontal(height)),
             ),
     )
     .align_x(Alignment::Center)
     .align_y(Alignment::Center)
-    .width(300.0 + 2.0 * BORDER_WIDTH)
+    .width(width + 2.0 * BORDER_WIDTH) // TODO: remove borders?
     .height(height + 1.7 * BORDER_WIDTH)
     .class(ContainerType::Palette)
 }
@@ -268,12 +254,9 @@ fn lazy_custom_style_input<'a>(
         .push(button_row);
 
     if is_custom_toml_style_set {
-        content = content.push(get_palette_rule(
-            style.get_palette(),
-            style.get_extension().buttons_color,
-        ));
+        content = content.push(get_palette_rule(style.get_palette()));
     } else if let Some(palette) = custom_palette {
-        content = content.push(get_palette_rule(palette, palette.generate_buttons_color()));
+        content = content.push(get_palette_rule(palette));
     }
 
     Button::new(content)

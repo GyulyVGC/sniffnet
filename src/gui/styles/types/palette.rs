@@ -84,7 +84,7 @@ pub struct Palette {
 }
 
 impl Palette {
-    pub fn generate_buttons_color(self) -> Color {
+    fn generate_buttons_color(self) -> Color {
         let background = self.background;
         let is_nightly = background.r + background.g + background.b <= 1.5;
         if is_nightly {

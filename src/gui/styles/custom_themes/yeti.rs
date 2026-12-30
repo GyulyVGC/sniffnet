@@ -2,10 +2,10 @@
 
 //! Original light and dark themes for Sniffnet
 
-use iced::color;
 use crate::gui::styles::style_constants::{RED_ALERT_COLOR_DAILY, RED_ALERT_COLOR_NIGHTLY};
 use crate::gui::styles::types::palette::Palette;
 use crate::gui::styles::types::palette_extension::PaletteExtension;
+use iced::color;
 
 pub static YETI_DARK_PALETTE: std::sync::LazyLock<Palette> = std::sync::LazyLock::new(|| Palette {
     background: color!(0x282828),

@@ -69,6 +69,7 @@ pub enum Icon {
     Packet,
     Totals,
     LiveRate,
+    Gradient,
 }
 
 impl Icon {
@@ -139,6 +140,7 @@ impl Icon {
             Icon::Packet => '.',
             Icon::Totals => '*',
             Icon::LiveRate => ')',
+            Icon::Gradient => '{',
         }
     }
 

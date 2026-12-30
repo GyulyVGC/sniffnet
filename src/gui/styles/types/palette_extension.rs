@@ -55,7 +55,6 @@ mod tests {
     use iced::Color;
     use serde_test::{Token, assert_tokens};
 
-    use crate::gui::styles::style_constants::RED_ALERT_COLOR_DAILY;
     use crate::gui::styles::types::palette_extension::PaletteExtension;
 
     // Test if deserializing and serializing a PaletteExtension works.
@@ -72,7 +71,6 @@ mod tests {
                 b: 0.2,
                 a: 1.0,
             },
-            red_alert_color: RED_ALERT_COLOR_DAILY,
         };
         assert_tokens(
             &ext,

@@ -108,8 +108,8 @@ pub enum Message {
     ArrowPressed(bool),
     /// Emit when the main window be focused
     WindowFocused,
-    /// Enable or disable gradients
-    GradientsSelection(bool),
+    /// Toggle gradients
+    ToggleGradients,
     /// Set UI scale factor
     ChangeScaleFactor(f32),
     /// The app window position has been changed

@@ -337,7 +337,7 @@ impl Sniffer {
             Message::UpdatePageNumber(increment) => self.update_page_number(increment),
             Message::ArrowPressed(increment) => self.arrow_pressed(increment),
             Message::WindowFocused => self.window_focused(),
-            Message::GradientsSelection(gradient_type) => self.gradients_selection(gradient_type),
+            Message::ToggleGradients => self.toggle_gradients(),
             Message::ChangeScaleFactor(slider_val) => self.change_scale_factor(slider_val),
             Message::WindowMoved(x, y) => self.window_moved(x, y),
             Message::WindowResized(width, height) => return self.window_resized(width, height),
@@ -700,8 +700,8 @@ impl Sniffer {
         self.timing_events.focus_now();
     }
 
-    fn gradients_selection(&mut self, color_gradient: bool) {
-        self.conf.settings.color_gradient = color_gradient;
+    fn toggle_gradients(&mut self) {
+        self.conf.settings.color_gradient = !self.conf.settings.color_gradient;
     }
 
     fn change_scale_factor(&mut self, scale_factor: f32) {
@@ -2375,7 +2375,7 @@ mod tests {
         assert_eq!(conf_start, Conf::default(),);
 
         // change some conf by sending messages
-        sniffer.update(Message::GradientsSelection(true));
+        sniffer.update(Message::ToggleGradients);
         sniffer.update(Message::LanguageSelection(Language::ZH));
         sniffer.update(Message::ChangeScaleFactor(0.5));
         sniffer.update(Message::CustomCountryDb("countrymmdb".to_string()));
