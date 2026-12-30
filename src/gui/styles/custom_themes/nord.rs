@@ -44,7 +44,7 @@ pub static NORD_LIGHT_PALETTE: std::sync::LazyLock<Palette> = std::sync::LazyLoc
         text_footer: text_header,
         gradient: color!(0x4c566a), // Polar Night (nord3)
         incoming: color!(0x5e81ac),
-        outgoing: color!(0x434c5e),
+        outgoing: color!(0xb48ead),
         danger: color!(0xbf616a),
     }
 });

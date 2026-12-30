@@ -20,8 +20,8 @@ pub static GRUVBOX_DARK_PALETTE: std::sync::LazyLock<Palette> = std::sync::LazyL
         text_body: color!(0xebdbb2),
         text_header,
         text_footer: text_header,
-        gradient: color!(0xd3869b), // Bright purple
-        incoming: color!(0xfe8019),
+        gradient: color!(0xfe8019), // Bright orange
+        incoming: color!(0xd3869b),
         outgoing: color!(0x8ec07c),
         danger: color!(0xfb4934),
     }
@@ -42,8 +42,8 @@ pub static GRUVBOX_LIGHT_PALETTE: std::sync::LazyLock<Palette> = std::sync::Lazy
         text_body: color!(0x282828),
         text_header,
         text_footer: text_header,
-        gradient: color!(0x8f3f71), // Faded purple
-        incoming: color!(0xaf3a03),
+        gradient: color!(0xaf3a03), // Faded orange
+        incoming: color!(0x8f3f71),
         outgoing: color!(0x427b58),
         danger: color!(0x9d0006),
     }

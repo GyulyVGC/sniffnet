@@ -133,7 +133,6 @@ impl ButtonType {
                     Background::Color(ext.buttons_color.scale_alpha(ext.alpha_round_borders))
                 }
                 ButtonType::Gradient(false) => {
-                    // TODO: Lighten or darken the accent on hover to improve contrast with text_on_accent.
                     Background::Color(mix_colors(colors.background, colors.accent))
                 }
                 ButtonType::Gradient(true) => {
