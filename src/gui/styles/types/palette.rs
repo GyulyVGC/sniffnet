@@ -100,22 +100,29 @@ impl Palette {
     }
 
     fn generate_buttons_color(self, is_nightly: bool) -> Color {
+        const TARGET: f32 = 1.4;
         let background = self.background;
-        if is_nightly {
-            Color {
-                r: f32::min(background.r + 0.15, 1.0),
-                g: f32::min(background.g + 0.15, 1.0),
-                b: f32::min(background.b + 0.15, 1.0),
-                a: 1.0,
-            }
-        } else {
-            Color {
-                r: f32::max(background.r - 0.15, 0.0),
-                g: f32::max(background.g - 0.15, 0.0),
-                b: f32::max(background.b - 0.15, 0.0),
-                a: 1.0,
+
+        // Interpolating sRGB channels toward white or black preserves HSL hue
+        // without clipping saturated channels. Contrast varies monotonically.
+        let end = if is_nightly { 1.0 } else { 0.0 };
+        let (mut low, mut high) = (0.0, 1.0);
+        let mut color = background;
+        for _ in 0..16 {
+            let amount = f32::midpoint(low, high);
+            let shift = |channel: f32| channel + (end - channel) * amount;
+            color = Color::from_rgb(
+                shift(background.r),
+                shift(background.g),
+                shift(background.b),
+            );
+            if background.relative_contrast(color) < TARGET {
+                low = amount;
+            } else {
+                high = amount;
             }
         }
+        color
     }
 
     pub fn generate_palette_extension(self) -> PaletteExtension {
@@ -248,7 +255,7 @@ mod tests {
     use crate::gui::styles::style_constants::RED_ALERT_COLOR_NIGHTLY;
     use crate::gui::styles::types::palette_extension::PaletteExtension;
 
-    use super::Palette;
+    use super::{Palette, StyleType};
 
     fn style_path(name: &str) -> String {
         format!(
@@ -314,20 +321,65 @@ mod tests {
     }
 
     #[test]
+    fn built_in_button_colors() {
+        for &style in StyleType::all_styles() {
+            let buttons = style.get_extension().buttons_color;
+            match style {
+                StyleType::YetiDark => assert_eq!(buttons, color!(31, 31, 31)),
+                StyleType::YetiLight => assert_eq!(buttons, color!(204, 204, 204)),
+                _ => {
+                    let palette = style.get_palette();
+                    assert!(
+                        (palette.background.relative_contrast(buttons) - 1.4).abs() < 0.001,
+                        "{style:?}"
+                    );
+                    assert!(
+                        palette.text_body.relative_contrast(buttons) >= 4.5,
+                        "{style:?}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn buttons_preserve_hue_and_follow_theme_direction() {
+        for (background, text_body, nightly) in [
+            (color!(80, 100, 140), Color::WHITE, true),
+            (color!(120, 140, 180), Color::BLACK, false),
+        ] {
+            let palette = Palette {
+                background,
+                text_body,
+                ..Palette::default()
+            };
+            let extension = palette.generate_palette_extension();
+            let buttons = extension.buttons_color;
+            assert_eq!(extension.is_nightly, nightly);
+            assert_eq!(buttons.b > background.b, nightly);
+            assert!((background.relative_contrast(buttons) - 1.4).abs() < 0.001);
+            assert!(((buttons.b - buttons.g) / (buttons.g - buttons.r) - 2.0).abs() < 0.001);
+        }
+    }
+
+    #[test]
     fn test_generate_palette_extension_dark() {
         let palette = Palette {
             background: color!(0, 0, 255),
             ..Palette::default()
         };
 
+        let extension = palette.generate_palette_extension();
+        let buttons_color = extension.buttons_color;
+        assert!((palette.background.relative_contrast(buttons_color) - 1.4).abs() < 0.001);
         assert_eq!(
-            palette.generate_palette_extension(),
+            extension,
             PaletteExtension {
                 is_nightly: true,
                 alpha_chart_badge: 0.3,
                 alpha_round_borders: 0.3,
                 alpha_round_containers: 0.12,
-                buttons_color: Color::from_rgb(0.15, 0.15, 1.0),
+                buttons_color,
                 text_on_accent: palette.text_header,
             }
         )
@@ -340,14 +392,17 @@ mod tests {
             ..Palette::default()
         };
 
+        let extension = palette.generate_palette_extension();
+        let buttons_color = extension.buttons_color;
+        assert!((palette.background.relative_contrast(buttons_color) - 1.4).abs() < 0.001);
         assert_eq!(
-            palette.generate_palette_extension(),
+            extension,
             PaletteExtension {
                 is_nightly: false,
                 alpha_chart_badge: 0.5,
                 alpha_round_borders: 0.6,
                 alpha_round_containers: 0.24,
-                buttons_color: Color::from_rgb(0.0, 0.85, 0.0),
+                buttons_color,
                 text_on_accent: palette.text_header,
             }
         )
