@@ -1,5 +1,3 @@
-use std::hash::{Hash, Hasher};
-
 use iced::Color;
 
 // #aabbcc is seven bytes long
@@ -36,14 +34,6 @@ pub(super) fn parse_hex_color(hex: &str) -> Option<Color> {
     } else {
         None
     }
-}
-
-/// Hash delegate for [`iced::Color`] that hashes RGBA in lieu of floats.
-#[inline]
-pub(super) fn color_hash<H: Hasher>(color: Color, state: &mut H) {
-    // Hash isn't implemented for floats, so I hash the color as RGBA instead.
-    let color = color.into_rgba8();
-    color.hash(state);
 }
 
 #[cfg(test)]

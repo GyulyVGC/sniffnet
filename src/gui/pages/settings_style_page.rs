@@ -23,8 +23,7 @@ use crate::utils::types::icon::Icon;
 use crate::{Language, Sniffer, StyleType};
 use iced::widget::scrollable::Direction;
 use iced::widget::tooltip::Position;
-use iced::widget::{Button, Column, Container, Row, Scrollable, Text, Toggler, Tooltip};
-use iced::widget::{Space, lazy};
+use iced::widget::{Button, Column, Container, Row, Scrollable, Space, Text, Toggler, Tooltip};
 use iced::{Alignment, Element, Length, Padding};
 
 pub fn settings_style_page(sniffer: &Sniffer) -> Container<'_, Message, StyleType> {
@@ -56,9 +55,11 @@ pub fn settings_style_page(sniffer: &Sniffer) -> Container<'_, Message, StyleTyp
         styles_col = styles_col.push(children);
     }
     styles_col = styles_col
-        .push(lazy(
-            (language, style_path.clone(), style, color_gradient),
-            move |_| lazy_custom_style_input(language, style_path, style, color_gradient),
+        .push(custom_style_input(
+            language,
+            style_path,
+            style,
+            color_gradient,
         ))
         .push(Space::new().height(10));
 
@@ -207,7 +208,7 @@ fn get_extra_palettes<'a>(
     children
 }
 
-fn lazy_custom_style_input<'a>(
+fn custom_style_input<'a>(
     language: Language,
     custom_path: &str,
     style: StyleType,
@@ -215,22 +216,9 @@ fn lazy_custom_style_input<'a>(
 ) -> Button<'a, Message, StyleType> {
     let is_custom_toml_style_set = matches!(style, StyleType::Custom(_));
 
-    let custom_palette = Palette::from_file(custom_path);
-    let is_error = if custom_path.is_empty() {
-        false
-    } else {
-        custom_palette.is_none()
-    };
-
     let button_row = Row::new()
         .align_y(Alignment::Center)
-        .push(
-            Text::new(get_path_termination_string(custom_path, 17)).class(if is_error {
-                TextType::Danger
-            } else {
-                TextType::Standard
-            }),
-        )
+        .push(Text::new(get_path_termination_string(custom_path, 17)))
         .push(button_open_file(
             custom_path.to_owned(),
             FileInfo::Style,
@@ -248,16 +236,10 @@ fn lazy_custom_style_input<'a>(
 
     if is_custom_toml_style_set {
         content = content.push(get_palette_rule(style.get_palette(), color_gradient));
-    } else if let Some(palette) = custom_palette {
-        content = content.push(get_palette_rule(palette, color_gradient));
     }
 
     Button::new(content)
-        .height(if custom_palette.is_some() || is_custom_toml_style_set {
-            110
-        } else {
-            75
-        })
+        .height(if is_custom_toml_style_set { 110 } else { 75 })
         .width(350)
         .padding(Padding::ZERO.top(10).bottom(5))
         .class(if is_custom_toml_style_set {

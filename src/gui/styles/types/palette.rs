@@ -1,11 +1,10 @@
-use std::hash::{Hash, Hasher};
 use std::path::Path;
 
 use iced::Color;
 use iced::theme::palette::is_dark;
 use plotters::style::RGBAColor;
 
-use super::color::{color_hash, parse_hex_color};
+use super::color::parse_hex_color;
 use crate::gui::styles::style_constants::{RED_ALERT_COLOR_DAILY, RED_ALERT_COLOR_NIGHTLY};
 use crate::gui::styles::types::palette_extension::PaletteExtension;
 use crate::gui::styles::types::style_type::StyleType;
@@ -153,36 +152,6 @@ impl Palette {
 impl Default for Palette {
     fn default() -> Self {
         <StyleType as std::default::Default>::default().get_palette()
-    }
-}
-
-impl Hash for Palette {
-    fn hash<H: Hasher>(&self, state: &mut H) {
-        let Palette {
-            background,
-            accent,
-            outgoing,
-            text_body,
-            text_header,
-            header,
-            footer,
-            incoming,
-            text_footer,
-            gradient,
-            danger,
-        } = self;
-
-        color_hash(*background, state);
-        color_hash(*accent, state);
-        color_hash(*outgoing, state);
-        color_hash(*text_body, state);
-        color_hash(*text_header, state);
-        color_hash(*header, state);
-        color_hash(*footer, state);
-        color_hash(*incoming, state);
-        color_hash(*text_footer, state);
-        color_hash(*gradient, state);
-        color_hash(*danger, state);
     }
 }
 

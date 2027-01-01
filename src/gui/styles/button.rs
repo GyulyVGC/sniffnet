@@ -133,7 +133,7 @@ impl ButtonType {
                     Background::Color(ext.buttons_color.scale_alpha(ext.alpha_round_borders))
                 }
                 ButtonType::Gradient(false) => {
-                    Background::Color(mix_colors(colors.accent, colors.background, 0.2))
+                    Background::Color(mix_colors(colors.accent, colors.background, 0.3))
                 }
                 ButtonType::Gradient(true) => {
                     Background::Gradient(get_button_hovered_gradient(&colors))

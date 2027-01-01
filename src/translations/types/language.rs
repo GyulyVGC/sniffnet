@@ -11,7 +11,7 @@ use crate::countries::flags_pictures::{
 };
 
 /// This enum defines the available languages.
-#[derive(PartialEq, Eq, Clone, Copy, Debug, Serialize, Deserialize, Hash, Default)]
+#[derive(PartialEq, Eq, Clone, Copy, Debug, Serialize, Deserialize, Default)]
 pub enum Language {
     /// English.
     #[default]
