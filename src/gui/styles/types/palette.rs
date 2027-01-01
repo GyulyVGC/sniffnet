@@ -4,83 +4,30 @@ use std::path::Path;
 use iced::Color;
 use iced::theme::palette::is_dark;
 use plotters::style::RGBAColor;
-use serde::{Deserialize, Serialize};
 
-use super::color_remote::{deserialize_color, deserialize_color_inner, serialize_color};
+use super::color::{color_hash, parse_hex_color};
 use crate::gui::styles::style_constants::{RED_ALERT_COLOR_DAILY, RED_ALERT_COLOR_NIGHTLY};
-use crate::gui::styles::types::color_remote::color_hash;
 use crate::gui::styles::types::palette_extension::PaletteExtension;
 use crate::gui::styles::types::style_type::StyleType;
 
 /// Set of colors to apply to GUI
-///
-/// Best practices:
-/// - `primary` should be a kind of neutral color
-/// - `secondary` and `outgoing` should be complementary colors if possible
-/// - `text_headers` should be black or white and must have a strong contrast with `secondary`
-/// - `text_body` should be black or white and must have a strong contrast with `primary`
-#[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
-#[serde(default)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Palette {
     /// Main color of the GUI (background, hovered buttons, active tab)
-    #[serde(
-        deserialize_with = "deserialize_color",
-        serialize_with = "serialize_color"
-    )]
     pub background: Color,
-    /// Secondary color of the GUI (incoming connections, header, footer, buttons' borders, radio selection)
-    #[serde(
-        deserialize_with = "deserialize_color",
-        serialize_with = "serialize_color"
-    )]
+    /// Accent for controls and the default color for incoming traffic and the header.
     pub accent: Color,
     /// Color of outgoing connections
-    #[serde(
-        deserialize_with = "deserialize_color",
-        serialize_with = "serialize_color"
-    )]
     pub outgoing: Color,
     /// Color of body and buttons text
-    #[serde(
-        deserialize_with = "deserialize_color",
-        serialize_with = "serialize_color"
-    )]
     pub text_body: Color,
-    /// Color of header and footer text
-    #[serde(
-        deserialize_with = "deserialize_color",
-        serialize_with = "serialize_color"
-    )]
+    /// Header text color and default footer text color.
     pub text_header: Color,
-    #[serde(
-        deserialize_with = "deserialize_color",
-        serialize_with = "serialize_color"
-    )]
     pub header: Color,
-    #[serde(
-        deserialize_with = "deserialize_color",
-        serialize_with = "serialize_color"
-    )]
     pub footer: Color,
-    #[serde(
-        deserialize_with = "deserialize_color",
-        serialize_with = "serialize_color"
-    )]
     pub incoming: Color,
-    #[serde(
-        deserialize_with = "deserialize_color",
-        serialize_with = "serialize_color"
-    )]
     pub text_footer: Color,
-    #[serde(
-        deserialize_with = "deserialize_color",
-        serialize_with = "serialize_color"
-    )]
     pub gradient: Color,
-    #[serde(
-        deserialize_with = "deserialize_color",
-        serialize_with = "serialize_color"
-    )]
     pub danger: Color,
 }
 
@@ -153,11 +100,9 @@ impl Palette {
     {
         let toml_str = std::fs::read_to_string(path).ok()?;
 
-        // manually deserialize it,
-        // because using the derived impl accepts as valid everything (for config purposes)
         let toml: toml::Value = toml::from_str(&toml_str).ok()?;
 
-        let extract_color = |key: &str| deserialize_color_inner(toml.get(key)?.clone());
+        let extract_color = |key: &str| parse_hex_color(toml.get(key)?.as_str()?);
 
         // mandatory colors
         let background = extract_color("background").or_else(|| extract_color("primary"))?;

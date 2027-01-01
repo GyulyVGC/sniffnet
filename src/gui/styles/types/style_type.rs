@@ -31,7 +31,7 @@ use std::fmt;
 
 /// Used to specify the kind of style of the application
 #[derive(Clone, Copy, Serialize, Deserialize, Debug, Hash, PartialEq, Default)]
-#[serde(tag = "style", content = "attributes")]
+#[serde(tag = "style")]
 #[allow(clippy::large_enum_variant)]
 pub enum StyleType {
     #[default]
@@ -47,7 +47,8 @@ pub enum StyleType {
     SolarizedLight,
     YetiDark,
     YetiLight,
-    Custom(CustomPalette),
+    // only the selection is persisted, palette is rebuilt from custom file path
+    Custom(#[serde(skip)] CustomPalette),
 }
 
 impl Base for StyleType {
@@ -98,6 +99,10 @@ impl Base for StyleType {
 }
 
 impl StyleType {
+    pub fn from_file(path: &str) -> Option<Self> {
+        Palette::from_file(path).map(|palette| Self::Custom(CustomPalette::from_palette(palette)))
+    }
+
     /// [`Palette`] of the [`StyleType`] variant
     pub fn get_palette(self) -> Palette {
         match self {
@@ -166,119 +171,5 @@ impl fmt::Display for StyleType {
             Self::YetiLight | Self::YetiDark => write!(f, "Yeti"),
             Self::Custom(_) => write!(f, "Custom"),
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use iced::{Color, color};
-    use serde_test::{Token, assert_tokens};
-
-    use crate::StyleType;
-    use crate::gui::styles::types::custom_palette::CustomPalette;
-    use crate::gui::styles::types::palette::Palette;
-
-    // test if deserializing and serializing a StyleType works n.1
-    // simple case: one of the default themes
-    #[test]
-    fn test_working_style_type_round_trip_1() {
-        let style = StyleType::A11yDark;
-        assert_tokens(
-            &style,
-            &[
-                Token::Struct {
-                    name: "StyleType",
-                    len: 1,
-                },
-                Token::Str("style"),
-                Token::UnitVariant {
-                    name: "StyleType",
-                    variant: "A11yDark",
-                },
-                Token::StructEnd,
-            ],
-        );
-    }
-
-    // test if deserializing and serializing a StyleType works n.2
-    // complex case: a custom theme from a TOML file
-    #[test]
-    fn test_working_style_type_round_trip_2() {
-        let palette = Palette {
-            background: color!(0x22, 0x22, 0x22),
-            accent: color!(0xa6, 0xd1, 0x89),
-            outgoing: color!(0xf4, 0xb8, 0xe4),
-            header: color!(0x22, 0x22, 0x22),
-            footer: color!(0x11, 0x11, 0x11),
-            text_footer: Color::WHITE,
-            danger: color!(0xff, 0x66, 0x66),
-            gradient: color!(0xf4, 0xb8, 0xe4),
-            incoming: color!(0xe5, 0xc8, 0x90, 0.6666667),
-            text_header: color!(0x23, 0x26, 0x34),
-            text_body: color!(0xc6, 0xd0, 0xf5),
-        };
-        let mut extension = palette.generate_palette_extension();
-        // reassigned only because of floating precision errors otherwise
-        extension.buttons_color = Color {
-            r: 0.28235295,
-            g: 0.28235295,
-            b: 0.28235295,
-            a: 1.0,
-        };
-        let custom_palette = CustomPalette { palette, extension };
-        let style = StyleType::Custom(custom_palette);
-
-        assert_tokens(
-            &style,
-            &[
-                Token::Struct {
-                    name: "StyleType",
-                    len: 2,
-                },
-                Token::Str("style"),
-                Token::UnitVariant {
-                    name: "StyleType",
-                    variant: "Custom",
-                },
-                Token::Str("attributes"),
-                Token::Map { len: None },
-                Token::Str("background"),
-                Token::Str("#222222"),
-                Token::Str("accent"),
-                Token::Str("#a6d189"),
-                Token::Str("outgoing"),
-                Token::Str("#f4b8e4"),
-                Token::Str("text_body"),
-                Token::Str("#c6d0f5"),
-                Token::Str("text_header"),
-                Token::Str("#232634"),
-                Token::Str("header"),
-                Token::Str("#222222"),
-                Token::Str("footer"),
-                Token::Str("#111111"),
-                Token::Str("incoming"),
-                Token::Str("#e5c890aa"),
-                Token::Str("text_footer"),
-                Token::Str("#ffffff"),
-                Token::Str("gradient"),
-                Token::Str("#f4b8e4"),
-                Token::Str("danger"),
-                Token::Str("#ff6666"),
-                Token::Str("is_nightly"),
-                Token::Bool(true),
-                Token::Str("alpha_chart_badge"),
-                Token::F32(0.3),
-                Token::Str("alpha_round_borders"),
-                Token::F32(0.3),
-                Token::Str("alpha_round_containers"),
-                Token::F32(0.12),
-                Token::Str("buttons_color"),
-                Token::Str("#484848"),
-                Token::Str("text_on_accent"),
-                Token::Str("#232634"),
-                Token::MapEnd,
-                Token::StructEnd,
-            ],
-        );
     }
 }

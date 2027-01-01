@@ -1,3 +1,5 @@
+#[cfg(not(test))]
+use crate::StyleType;
 use crate::gui::pages::types::running_page::RunningPage;
 use crate::gui::pages::types::settings_page::SettingsPage;
 use crate::gui::types::config_updates::ConfigUpdates;
@@ -139,9 +141,11 @@ impl Conf {
 
     #[cfg(not(test))]
     fn sanitize(&mut self) {
-        // TODO: Support legacy theme settings during deserialization. Map old palette keys,
-        // apply the same defaults as theme files, regenerate PaletteExtension from Palette,
-        // and migrate the old gradient modes (None, Mild, Wild) to the boolean setting.
+        // custom colors are stored in the theme file
+        if matches!(self.settings.style, StyleType::Custom(_)) {
+            self.settings.style =
+                StyleType::from_file(&self.settings.style_path).unwrap_or_default();
+        }
 
         // check scale factor validity
         if !(0.3..=3.0).contains(&self.settings.scale_factor) {

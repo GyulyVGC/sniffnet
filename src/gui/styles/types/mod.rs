@@ -1,4 +1,4 @@
-pub(super) mod color_remote;
+pub(super) mod color;
 pub mod custom_palette;
 pub mod palette;
 pub mod palette_extension;

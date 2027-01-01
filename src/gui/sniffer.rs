@@ -20,8 +20,6 @@ use crate::gui::pages::types::running_page::RunningPage;
 use crate::gui::pages::types::settings_page::SettingsPage;
 use crate::gui::pages::waiting_page::waiting_page;
 use crate::gui::pages::welcome_page::welcome_page;
-use crate::gui::styles::types::custom_palette::CustomPalette;
-use crate::gui::styles::types::palette::Palette;
 use crate::gui::types::conf::Conf;
 use crate::gui::types::favorite::FavoriteKey;
 use crate::gui::types::message::Message;
@@ -605,11 +603,11 @@ impl Sniffer {
     }
 
     fn load_style(&mut self, path: String) {
-        self.conf.settings.style_path.clone_from(&path);
-        if let Some(palette) = Palette::from_file(path) {
-            let style = StyleType::Custom(CustomPalette::from_palette(palette));
-            self.conf.settings.style = style;
-            self.change_charts_style();
+        self.conf.settings.style_path = path;
+        if let Some(style) = StyleType::from_file(&self.conf.settings.style_path) {
+            self.style(style);
+        } else if matches!(self.conf.settings.style, StyleType::Custom(_)) {
+            self.style(StyleType::default());
         }
     }
 
@@ -2356,6 +2354,21 @@ mod tests {
         sniffer.update(Message::SwitchPage(true));
         assert_eq!(sniffer.running_page, Some(RunningPage::Inspect));
         assert_eq!(sniffer.settings_page, Some(SettingsPage::Appearance));
+    }
+
+    #[test]
+    #[parallel]
+    fn invalid_theme_selection_only_resets_an_active_custom_theme() {
+        let mut sniffer = Sniffer::new(Conf::default());
+        sniffer.style(StyleType::DraculaDark);
+        sniffer.load_style("Cargo.toml".to_owned());
+        assert_eq!(sniffer.conf.settings.style, StyleType::DraculaDark);
+
+        sniffer.load_style("resources/themes/catppuccin.toml".to_owned());
+        assert!(matches!(sniffer.conf.settings.style, StyleType::Custom(_)));
+        sniffer.load_style("Cargo.toml".to_owned());
+        assert_eq!(sniffer.conf.settings.style, StyleType::default());
+        assert_eq!(sniffer.conf.settings.style_path, "Cargo.toml");
     }
 
     #[test]
