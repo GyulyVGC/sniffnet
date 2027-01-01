@@ -69,7 +69,7 @@ impl ScrollbarType {
                     background: Background::Color(if is_over {
                         colors.accent
                     } else {
-                        mix_colors(colors.accent, ext.buttons_color)
+                        mix_colors(colors.accent, ext.buttons_color, 0.5)
                     }),
                     border: Border {
                         radius: BORDER_ROUNDED_RADIUS.into(),

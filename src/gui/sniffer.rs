@@ -68,7 +68,6 @@ use iced::widget::{Column, center};
 use iced::window::{Id, Level};
 use iced::{Element, Point, Size, Subscription, Task, window};
 use listeners::Process;
-use rfd::FileHandle;
 use sniffnet_packet_parser::LinkType;
 use std::collections::HashMap;
 use std::net::IpAddr;
@@ -769,10 +768,12 @@ impl Sniffer {
         file_info: FileInfo,
         consumer_message: fn(String) -> Message,
     ) -> Task<Message> {
-        Task::perform(
-            Self::open_file_inner(old_file, file_info, self.conf.settings.language),
-            consumer_message,
-        )
+        Task::future(Self::open_file_inner(
+            old_file,
+            file_info,
+            self.conf.settings.language,
+        ))
+        .and_then(move |path| Task::done(consumer_message(path)))
     }
 
     fn host_sort_selection(&mut self, sort_type: SortType) {
@@ -1510,13 +1511,17 @@ impl Sniffer {
         }
     }
 
-    async fn open_file_inner(old_file: String, file_info: FileInfo, language: Language) -> String {
+    async fn open_file_inner(
+        old_file: String,
+        file_info: FileInfo,
+        language: Language,
+    ) -> Option<String> {
         let starting_directory = if old_file.is_empty() {
             std::env::var("HOME").unwrap_or_default()
         } else if file_info == FileInfo::Directory {
-            old_file.clone()
+            old_file
         } else {
-            let mut folder_path = PathBuf::from(&old_file);
+            let mut folder_path = PathBuf::from(old_file);
             folder_path.pop();
             folder_path.to_string_lossy().to_string()
         };
@@ -1537,10 +1542,9 @@ impl Sniffer {
                     .pick_file()
                     .await
             }
-        }
-        .unwrap_or_else(|| FileHandle::from(PathBuf::from(&old_file)));
+        }?;
 
-        picked.path().to_string_lossy().to_string()
+        Some(picked.path().to_string_lossy().into_owned())
     }
 
     fn handle_new_host(&mut self, host_msg: HostMessage) {

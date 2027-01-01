@@ -13,7 +13,6 @@ pub enum TextInputType {
     #[default]
     Standard,
     Badge,
-    // Error,
 }
 
 const TEXT_INPUT_BORDER_RADIUS: f32 = 5.0;
@@ -25,7 +24,6 @@ impl TextInputType {
         Style {
             background: Background::Color(match self {
                 TextInputType::Badge => Color::TRANSPARENT,
-                // TextInputType::Error |
                 TextInputType::Standard => ext.buttons_color.scale_alpha(ext.alpha_round_borders),
             }),
             border: Border {
@@ -34,7 +32,6 @@ impl TextInputType {
                 color: match self {
                     TextInputType::Badge => Color::TRANSPARENT,
                     TextInputType::Standard => ext.buttons_color,
-                    // TextInputType::Error => ext.red_alert_color,
                 },
             },
             icon: colors.text_body.scale_alpha(ext.alpha_chart_badge),
@@ -52,10 +49,7 @@ impl TextInputType {
             border: Border {
                 radius: TEXT_INPUT_BORDER_RADIUS.into(),
                 width: BORDER_WIDTH,
-                color: colors.accent, // match self {
-                                      // TextInputType::Error => ext.red_alert_color,
-                                      //     _ => colors.secondary,
-                                      // },
+                color: colors.accent,
             },
             icon: colors.text_body.scale_alpha(ext.alpha_chart_badge),
             placeholder: self.placeholder_color(style),
@@ -95,16 +89,12 @@ impl TextInputType {
         Style {
             background: Background::Color(match self {
                 TextInputType::Badge => Color::TRANSPARENT,
-                // TextInputType::Error |
                 TextInputType::Standard => ext.buttons_color,
             }),
             border: Border {
                 radius: TEXT_INPUT_BORDER_RADIUS.into(),
                 width: BORDER_WIDTH,
-                color: colors.accent, // match self {
-                                      // TextInputType::Error => ext.red_alert_color,
-                                      //     _ => colors.secondary,
-                                      // },
+                color: colors.accent,
             },
             icon: colors.text_body.scale_alpha(ext.alpha_chart_badge),
             placeholder: self.placeholder_color(style),
@@ -119,7 +109,6 @@ impl TextInputType {
         Style {
             background: Background::Color(match self {
                 TextInputType::Badge => Color::TRANSPARENT,
-                // TextInputType::Error |
                 TextInputType::Standard => {
                     ext.buttons_color.scale_alpha(ext.alpha_round_containers)
                 }
@@ -131,10 +120,7 @@ impl TextInputType {
                     TextInputType::Badge => Color::TRANSPARENT,
                     TextInputType::Standard => {
                         ext.buttons_color.scale_alpha(ext.alpha_round_borders)
-                    } // TextInputType::Error => Color {
-                      //     a: ext.alpha_round_borders,
-                      //     ..ext.red_alert_color
-                      // },
+                    }
                 },
             },
             icon: colors.text_body.scale_alpha(ext.alpha_chart_badge),

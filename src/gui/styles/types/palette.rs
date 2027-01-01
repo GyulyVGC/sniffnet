@@ -33,11 +33,21 @@ pub struct Palette {
 
 impl Palette {
     pub(crate) fn generate_text_on_accent(self) -> Color {
+        // Relative luminance is linear, so we can composite the two layers directly
+        // in luminance space. The window background is opaque.
+        let over =
+            |color: Color, base: f32| color.relative_luminance() * color.a + base * (1.0 - color.a);
+        let accent = over(self.accent, self.background.relative_luminance());
+        let contrast_on_accent = |text| {
+            let visible = over(text, accent);
+            (visible.max(accent) + 0.05) / (visible.min(accent) + 0.05)
+        };
+
         // Strict comparison keeps ties in header, body, footer order.
         let mut best = self.text_header;
-        let mut contrast = self.accent.relative_contrast(best);
+        let mut contrast = contrast_on_accent(best);
         for candidate in [self.text_body, self.text_footer] {
-            let ratio = self.accent.relative_contrast(candidate);
+            let ratio = contrast_on_accent(candidate);
             if ratio > contrast {
                 best = candidate;
                 contrast = ratio;
@@ -52,17 +62,16 @@ impl Palette {
 
         // Interpolating sRGB channels toward white or black preserves HSL hue
         // without clipping saturated channels. Contrast varies monotonically.
-        let end = if is_nightly { 1.0 } else { 0.0 };
+        let end = if is_nightly {
+            Color::WHITE
+        } else {
+            Color::BLACK
+        };
         let (mut low, mut high) = (0.0, 1.0);
         let mut color = background;
         for _ in 0..16 {
             let amount = f32::midpoint(low, high);
-            let shift = |channel: f32| channel + (end - channel) * amount;
-            color = Color::from_rgb(
-                shift(background.r),
-                shift(background.g),
-                shift(background.b),
-            );
+            color = mix_colors(background, end, amount);
             if background.relative_contrast(color) < TARGET {
                 low = amount;
             } else {
@@ -182,13 +191,14 @@ pub fn to_rgba_color(color: Color) -> RGBAColor {
     RGBAColor(r, g, b, f64::from(color.a))
 }
 
-/// Returns the midpoint of the two colors, including their opacity.
-pub fn mix_colors(color_1: Color, color_2: Color) -> Color {
+/// Interpolates all RGBA channels from `from` (0.0) to `to` (1.0).
+pub fn mix_colors(from: Color, to: Color, amount: f32) -> Color {
+    let mix = |a: f32, b: f32| a * (1.0 - amount) + b * amount;
     Color {
-        r: f32::midpoint(color_1.r, color_2.r),
-        g: f32::midpoint(color_1.g, color_2.g),
-        b: f32::midpoint(color_1.b, color_2.b),
-        a: f32::midpoint(color_1.a, color_2.a),
+        r: mix(from.r, to.r),
+        g: mix(from.g, to.g),
+        b: mix(from.b, to.b),
+        a: mix(from.a, to.a),
     }
 }
 
@@ -235,7 +245,7 @@ mod tests {
     }
 
     #[test]
-    fn text_on_accent_prefers_highest_contrast_then_header_body_footer() {
+    fn text_on_accent_uses_visible_text_contrast() {
         let mut palette = Palette {
             accent: Color::BLACK,
             text_header: Color::BLACK,
@@ -245,15 +255,27 @@ mod tests {
         };
         assert_eq!(palette.generate_text_on_accent(), palette.text_footer);
 
-        // Equal RGB with distinct alpha makes the tie winner observable.
+        // Transparent white must not outrank a visible alternative.
         palette.text_body = Color::WHITE.scale_alpha(0.75);
+        palette.text_header = Color::WHITE.scale_alpha(0.0);
+        assert_eq!(palette.generate_text_on_accent(), palette.text_footer);
+        palette.text_footer = color!(128, 128, 128);
         assert_eq!(palette.generate_text_on_accent(), palette.text_body);
-        palette.text_header = Color::WHITE.scale_alpha(0.5);
-        assert_eq!(palette.generate_text_on_accent(), palette.text_header);
+    }
 
-        palette.accent = Color::WHITE;
-        palette.text_body = Color::BLACK;
+    #[test]
+    fn translucent_accent_uses_window_background() {
+        let mut palette = Palette {
+            background: Color::WHITE,
+            accent: Color::BLACK.scale_alpha(0.25),
+            text_header: Color::WHITE,
+            text_body: Color::BLACK,
+            text_footer: color!(128, 128, 128),
+            ..Palette::default()
+        };
         assert_eq!(palette.generate_text_on_accent(), palette.text_body);
+        palette.background = Color::BLACK;
+        assert_eq!(palette.generate_text_on_accent(), palette.text_header);
     }
 
     #[test]

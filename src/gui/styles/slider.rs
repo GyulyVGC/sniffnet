@@ -24,7 +24,7 @@ impl SliderType {
         Style {
             rail: Rail {
                 backgrounds: (
-                    Background::Color(mix_colors(colors.accent, ext.buttons_color)),
+                    Background::Color(mix_colors(colors.accent, ext.buttons_color, 0.5)),
                     Background::Color(ext.buttons_color),
                 ),
                 width: 3.0,
@@ -35,7 +35,7 @@ impl SliderType {
             },
             handle: Handle {
                 shape: HandleShape::Circle { radius: 5.5 },
-                background: Background::Color(mix_colors(colors.accent, ext.buttons_color)),
+                background: Background::Color(mix_colors(colors.accent, ext.buttons_color, 0.5)),
                 border_width: 0.0,
                 border_color: colors.accent,
             },
@@ -87,7 +87,7 @@ impl SliderType {
                 shape: HandleShape::Circle { radius: 8.0 },
                 background: Background::Color(colors.accent),
                 border_width: BORDER_WIDTH,
-                border_color: mix_colors(colors.accent, ext.buttons_color),
+                border_color: mix_colors(colors.accent, ext.buttons_color, 0.5),
             },
         }
     }

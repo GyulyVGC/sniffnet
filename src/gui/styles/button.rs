@@ -38,7 +38,7 @@ impl ButtonType {
         button::Style {
             background: Some(match self {
                 ButtonType::TabActive | ButtonType::BorderedRoundSelected => {
-                    Background::Color(mix_colors(colors.background, ext.buttons_color))
+                    Background::Color(mix_colors(colors.background, ext.buttons_color, 0.5))
                 }
                 ButtonType::BorderedRound => {
                     Background::Color(ext.buttons_color.scale_alpha(ext.alpha_round_containers))
@@ -89,7 +89,7 @@ impl ButtonType {
                 ButtonType::SortArrows => colors.text_body.scale_alpha(ext.alpha_chart_badge),
                 ButtonType::SortArrowActive | ButtonType::Starred => colors.accent,
                 ButtonType::Gradient(_) => ext.text_on_accent,
-                ButtonType::Thumbnail => mix_colors(colors.text_header, colors.header),
+                ButtonType::Thumbnail => mix_colors(colors.text_header, colors.header, 0.5),
                 _ => colors.text_body,
             },
             shadow: match self {
@@ -133,13 +133,13 @@ impl ButtonType {
                     Background::Color(ext.buttons_color.scale_alpha(ext.alpha_round_borders))
                 }
                 ButtonType::Gradient(false) => {
-                    Background::Color(mix_colors(colors.background, colors.accent))
+                    Background::Color(mix_colors(colors.accent, colors.background, 0.2))
                 }
                 ButtonType::Gradient(true) => {
                     Background::Gradient(get_button_hovered_gradient(&colors))
                 }
                 ButtonType::BorderedRoundSelected => Background::Color(ext.buttons_color),
-                _ => Background::Color(mix_colors(colors.background, ext.buttons_color)),
+                _ => Background::Color(mix_colors(colors.background, ext.buttons_color, 0.5)),
             }),
             border: Border {
                 radius: match self {

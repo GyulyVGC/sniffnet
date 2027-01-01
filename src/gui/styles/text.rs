@@ -3,6 +3,7 @@
 #![allow(clippy::module_name_repetitions)]
 
 use crate::StyleType;
+use crate::gui::styles::types::palette::mix_colors;
 use crate::gui::types::message::Message;
 use iced::Color;
 use iced::widget::text::{Catalog, Style};
@@ -49,24 +50,21 @@ pub fn highlight(style: &StyleType, element: TextType) -> Color {
     let colors = style.get_palette();
     let ext = style.get_extension();
     let accent = colors.accent;
-    let is_nightly = style.get_extension().is_nightly;
     match element {
-        TextType::Title => {
-            let (p1, c) = if is_nightly { (0.6, 1.0) } else { (0.9, 0.7) };
+        TextType::Title | TextType::Subtitle => {
+            let (base, title_weight, subtitle_weight) = if ext.is_nightly {
+                (Color::WHITE, 0.6, 0.4)
+            } else {
+                (Color::from_rgb(0.7, 0.7, 0.7), 0.9, 0.6)
+            };
+            let weight = if element == TextType::Title {
+                title_weight
+            } else {
+                subtitle_weight
+            };
             Color {
-                r: c * (1.0 - p1) + accent.r * p1,
-                g: c * (1.0 - p1) + accent.g * p1,
-                b: c * (1.0 - p1) + accent.b * p1,
                 a: accent.a,
-            }
-        }
-        TextType::Subtitle => {
-            let (p1, c) = if is_nightly { (0.4, 1.0) } else { (0.6, 0.7) };
-            Color {
-                r: c * (1.0 - p1) + accent.r * p1,
-                g: c * (1.0 - p1) + accent.g * p1,
-                b: c * (1.0 - p1) + accent.b * p1,
-                a: accent.a,
+                ..mix_colors(base, accent, weight)
             }
         }
         TextType::Welcome(mut n) => {
