@@ -31,7 +31,6 @@ use std::fmt;
 
 /// Used to specify the kind of style of the application
 #[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq, Default)]
-#[serde(tag = "style")]
 #[allow(clippy::large_enum_variant)]
 pub enum StyleType {
     #[default]
